@@ -111,6 +111,7 @@ Despues puedes pedirlo de forma natural:
 ### Utilidades y Creacion De Contenido
 
 - [huashu-design](huashu-design/SKILL.md): produce HTML decks, PPTX editables, piezas MP4/GIF y videos de diseno narrados.
+- [llms-txt](llms-txt/SKILL.md): Crea y mantiene los archivos llms.txt y llms-full.txt de un sitio web.
 
 ## Paquetes De Skills Vendorizados
 
@@ -145,6 +146,7 @@ Despues puedes pedirlo de forma natural:
 | [reverse-engineer-anything](reverse-engineer-anything/SKILL.md) | Investiga aplicaciones distribuidas y binarios cuando el código fuente no explica su comportamiento; usa la CLI/MCP de REA para recopilar evidencia y comparar versiones. | [morluto/rea](https://github.com/morluto/rea/tree/main/.agents/skills/reverse-engineer-anything) |
 | [find-skills](find-skills/SKILL.md)                                 | Descubre skills existentes cuando los usuarios necesitan capacidades especializadas.                                                                                                                                | [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills)                                       |
 | [huashu-design](huashu-design/SKILL.md)                           | Crea prototipos HTML de alta fidelidad, demos interactivas, decks, motion design, variantes, exportes de video y criticas de diseno.                                                       | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)                                                       |
+| [llms-txt](llms-txt/SKILL.md) | Crea y mantiene los archivos llms.txt y llms-full.txt de un sitio web. | [akii-technologies-ltd/akii-seo-ai-search-optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/tree/1b58d4f1cd9795460d896c2e57666dd4bbf2a5e8/skills/llms-txt) |
 | [imagegen-frontend-web](imagegen-frontend-web/SKILL.md) | Genera referencias visuales premium para frontend, una imagen horizontal por seccion. | [Leonxlnx/imagegen-skills](https://github.com/Leonxlnx/imagegen-skills/tree/main/skills/imagegen-frontend-web) |
 | [get-api-docs](get-api-docs/SKILL.md)                               | Obtiene la documentacion actual de APIs o SDK de terceros antes de escribir codigo.                                                                                                                                 | [andrewyng/context-hub](https://github.com/andrewyng/context-hub/tree/main/cli/skills/get-api-docs)                            |
 | [grilling](grilling/SKILL.md)                               | Bucle reutilizable de entrevista en árbol de diseño para sesiones grill directas.                                 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)                                |
