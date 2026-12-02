@@ -111,6 +111,7 @@ Claude Code または Codex のグローバル指示は [`CLAUDE_AGENTS.md`](CLA
 ### Utilities & Authoring
 
 - [huashu-design](huashu-design/SKILL.md): HTML decks、編集可能 PPTX、MP4/GIF motion pieces、ナレーション付き design videos を作る。
+- [llms-txt](llms-txt/SKILL.md): ウェブサイトの llms.txt と llms-full.txt を作成・更新します。
 
 ## Vendored Skill Packs
 
@@ -145,6 +146,7 @@ Claude Code または Codex のグローバル指示は [`CLAUDE_AGENTS.md`](CLA
 | [reverse-engineer-anything](reverse-engineer-anything/SKILL.md) | ソースコードだけでは動作が分からない配布済みアプリやバイナリを調査し、REA の CLI/MCP で根拠を集めてバージョンを比較する。 | [morluto/rea](https://github.com/morluto/rea/tree/main/.agents/skills/reverse-engineer-anything) |
 | [find-skills](find-skills/SKILL.md)                                 | ユーザーが必要とする specialized capability に対して既存 skill を見つける。                                                                                                                   | [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills)                                       |
 | [huashu-design](huashu-design/SKILL.md)                           | 高品質な HTML プロトタイプ、インタラクティブデモ、スライド、motion design、デザイン variants、動画書き出し、design critique を作る。                                                       | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)                                                       |
+| [llms-txt](llms-txt/SKILL.md) | ウェブサイトの llms.txt と llms-full.txt を作成・更新します。 | [akii-technologies-ltd/akii-seo-ai-search-optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/tree/1b58d4f1cd9795460d896c2e57666dd4bbf2a5e8/skills/llms-txt) |
 | [imagegen-frontend-web](imagegen-frontend-web/SKILL.md) | frontend 向けの高品質な参照画像を、section ごとに 1 枚の横長画像として生成する。 | [Leonxlnx/imagegen-skills](https://github.com/Leonxlnx/imagegen-skills/tree/main/skills/imagegen-frontend-web) |
 | [get-api-docs](get-api-docs/SKILL.md)                               | コードを書く前に、外部 API や SDK の最新ドキュメントを取得する。                                                                                                                              | [andrewyng/context-hub](https://github.com/andrewyng/context-hub/tree/main/cli/skills/get-api-docs)                            |
 | [grilling](grilling/SKILL.md)                               | 直接の grill session で使う design-tree interview loop。                                                                                              | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)                                |

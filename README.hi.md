@@ -111,6 +111,7 @@ Claude Code या Codex की global instructions के लिए [`CLAUDE_AG
 ### Utilities & Authoring
 
 - [huashu-design](huashu-design/SKILL.md): HTML decks, editable PPTX, MP4/GIF motion pieces, aur narrated design videos banayein.
+- [llms-txt](llms-txt/SKILL.md): वेबसाइट के लिए llms.txt और llms-full.txt फ़ाइलें बनाएँ और अपडेट करें।
 
 ## Vendored Skill Packs
 
@@ -145,6 +146,7 @@ Claude Code या Codex की global instructions के लिए [`CLAUDE_AG
 | [reverse-engineer-anything](reverse-engineer-anything/SKILL.md) | जब source code किसी जारी किए गए ऐप या बाइनरी के व्यवहार को स्पष्ट न करे, तब REA CLI/MCP से प्रमाण जुटाएँ और versions की तुलना करें. | [morluto/rea](https://github.com/morluto/rea/tree/main/.agents/skills/reverse-engineer-anything) |
 | [find-skills](find-skills/SKILL.md)                                 | जब users को specialized capabilities चाहिए हों, तब existing skills खोजें।                                                                                                                    | [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills)                                       |
 | [huashu-design](huashu-design/SKILL.md)                           | High-fidelity HTML prototypes, interactive demos, slide decks, motion design, variants, video exports, aur design critiques banayein.                                                       | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)                                                       |
+| [llms-txt](llms-txt/SKILL.md) | वेबसाइट के लिए llms.txt और llms-full.txt फ़ाइलें बनाएँ और अपडेट करें। | [akii-technologies-ltd/akii-seo-ai-search-optimizer](https://github.com/akii-technologies-ltd/akii-seo-ai-search-optimizer/tree/1b58d4f1cd9795460d896c2e57666dd4bbf2a5e8/skills/llms-txt) |
 | [imagegen-frontend-web](imagegen-frontend-web/SKILL.md) | Premium frontend reference images banayein, har section ke liye ek horizontal image. | [Leonxlnx/imagegen-skills](https://github.com/Leonxlnx/imagegen-skills/tree/main/skills/imagegen-frontend-web) |
 | [get-api-docs](get-api-docs/SKILL.md)                               | code लिखने से पहले current third-party API या SDK docs fetch करें।                                                                                                                           | [andrewyng/context-hub](https://github.com/andrewyng/context-hub/tree/main/cli/skills/get-api-docs)                            |
 | [grilling](grilling/SKILL.md)                               | Direct grill sessions के लिए reusable design-tree interview loop.                                                                                                         | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)                                |
