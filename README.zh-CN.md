@@ -128,7 +128,7 @@ Claude Code 或 Codex 的全局指令可以从 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 
 [`security-audit/`](security-audit/)改编自 Cloudflare 的源码审查指南和报告格式，并收录覆盖记录校验器。 [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
 
-这 6 个技能来自[vercel-labs/agent-desktop@e8934a5](https://github.com/vercel-labs/agent-desktop/tree/e8934a5e95e1d212c74ead95cd3e4701c04eca31/skills)，每个技能均附有上游的[Apache-2.0](agent-desktop/LICENSE)。
+这 6 个技能来自[vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills)，每个技能均附有上游的[Apache-2.0](agent-desktop/LICENSE)。
 
 
 

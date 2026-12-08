@@ -10,10 +10,10 @@ Use this skill when online search, page fetch, code/docs lookup, company researc
 ## Current Source Of Truth
 
 - Hosted MCP endpoint: `https://mcp.exa.ai/mcp`
-- Official source: `exa-labs/exa-mcp-server@a02cd621534313b8f01dbb03b829dac448decb8b`
-- Current npm package checked: `exa-mcp-server@3.4.3`; verified tarball SHA-256 `b6366fc84097732847096e48d2118864310738d380aabf4f37d308f14f48f81f`
-- Hosted MCP `serverInfo.version` reports `3.5.1`; tool schemas below are from live `tools/list` on 2026-11-18. The npm package is `3.4.3`.
-- Hosted schema is ahead of the open-source code: hosted `web_search_exa` requires `objective`, which official source and npm 3.4.3 do not define yet
+- Official source: `exa-labs/exa-mcp-server@54b04a646d08d8b4d9ec7a480ff5333621ff9958`
+- Current npm package checked: `exa-mcp-server@3.5.1`; verified tarball SHA-256 `a8e23b87f9973fc0fdd7904666fbd9c841fea025b1bfd4017ab8c1b0d11f2a0f`
+- Hosted MCP `serverInfo.version` reports `3.7.0`; tool schemas below are from live `tools/list` on 2026-12-08. The npm package is `3.5.1`.
+- Hosted schema remains ahead of the open-source package: hosted `web_search_exa` requires `objective`, `web_search_advanced_exa` adds `decisions`, and hosted `web_fetch_exa` adds `offset` with a 20,000-character default. These are absent from npm 3.5.1.
 - Tool schemas can change. Before adding new parameters, verify with `tools/list` through a normal HTTP client.
 
 Direct MCP HTTP is the required invocation model for this skill. `curl` is fine, but keep the session and SSE parsing in small shell helpers instead of repeating low-level flags at every call site.
@@ -45,7 +45,7 @@ Direct MCP HTTP is the required invocation model for this skill. `curl` is fine,
 ### `web_search_advanced_exa`
 
 - `query` required.
-- Common optional filters: `numResults`, `type` (`auto` | `lite` | `fast` | `instant`), `category`, `includeDomains`, `excludeDomains`, `startPublishedDate`, `endPublishedDate`, `startCrawlDate`, `endCrawlDate`, `includeText`, `excludeText`, `userLocation`, `moderation`, `additionalQueries`.
+- Common optional filters: `numResults`, `type` (`auto` | `lite` | `fast` | `instant`), `category`, `includeDomains`, `excludeDomains`, `startPublishedDate`, `endPublishedDate`, `startCrawlDate`, `endCrawlDate`, `includeText`, `excludeText`, `userLocation`, `moderation`, `additionalQueries`, and hosted-only `decisions`.
 - `auto` is the recommended default and supports every parameter. `lite` uses cached content for lower cost and latency; it supports only `query`, `numResults`, `category`, domain and publication-date filters, `userLocation`, `moderation`, `textMaxCharacters`, and highlights parameters. Use `auto` for summaries, crawl-date or text filters, additional queries, context output, freshness controls, or subpages. `fast` and `instant` are legacy types; prefer `lite`, or `auto` when a needed parameter is unsupported by `lite`.
 - Content controls: `textMaxCharacters`, `contextMaxCharacters`, `enableSummary`, `summaryQuery`, `enableHighlights`, `highlightsMaxCharacters`, `highlightsQuery`, `maxAgeHours`, `livecrawlTimeout`, `subpages`, `subpageTarget`.
 - Deprecated highlight controls: `highlightsNumSentences`, `highlightsPerUrl` (ignored); prefer `highlightsMaxCharacters`.
@@ -65,10 +65,13 @@ Direct MCP HTTP is the required invocation model for this skill. `curl` is fine,
 }
 ```
 
+Hosted `decisions` accepts one or more named questions, each using `type:"noul"` for a true/false judgment, `type:"choice"` for a choice among named options, or `type:"score"` for a rating across ordered levels. Answers appear under `decisions.answers` and are judged from up to the first 20 results. Treat weak evidence or low confidence as unsettled, then inspect the supporting results before relying on the answer. This parameter is not available in npm `3.5.1`.
+
 ### `web_fetch_exa`
 
 - `urls` required: array of URLs. Batch multiple URLs in one call.
-- `maxCharacters` optional: default `3000`.
+- `maxCharacters` optional: current hosted default `20000` characters per page; a response returns at most 40,000 bytes split across URLs.
+- `offset` optional on the hosted service: integer character position used to continue reading each page after a partial response. The package still defaults to 3,000 characters and does not expose `offset`.
 
 ```json
 {"urls":["https://docs.exa.ai/reference"],"maxCharacters":5000}
@@ -82,7 +85,7 @@ Direct MCP HTTP is the required invocation model for this skill. `curl` is fine,
 - `crawling_exa`: use `web_fetch_exa` instead.
 - `deep_search_exa`: use `web_search_advanced_exa` instead; current hosted MCP requires OAuth or an API key when this tool is requested.
 - `deep_researcher_start` / `deep_researcher_check`: deprecated; use Exa Research API directly when needed.
-- Official source also provides `agent_run` for research-agent runs. The hosted endpoint requires OAuth or a user-provided API key when selected (anonymous `tools/list` returned HTTP 401 on 2026-11-18). Inspect its authenticated schema before use; no agent run was executed for this snapshot.
+- Official hosted docs list `agent_run` and `agent_run_status` for authenticated research; an explicit tools list must include `agent_tools`. These tools require OAuth or an API key. Inspect the authenticated live schema before use; no agent run was executed for this snapshot.
 
 ## Curl Pattern
 
@@ -136,7 +139,7 @@ exa_init
 exa_call web_search_exa '{"query":"latest AI safety research","objective":"Rank recent papers first; pull titles and dates.","numResults":5}'
 ```
 
-Tool output format differs: `web_search_exa` returns formatted text, `web_search_advanced_exa` returns JSON text, and `web_fetch_exa` returns fetched page text.
+Tool output format differs: `web_search_exa` returns formatted text, `web_search_advanced_exa` returns JSON text, and `web_fetch_exa` returns fetched page text. Hosted schema and package schema may differ; rely on `tools/list` for the endpoint being used.
 
 ## Research Practice
 

@@ -1,4 +1,5 @@
 DO NOT send optional commentary
+默认用ELI5的方式和我说话，如果我要求则深入讲解。
 
 ## 核心原则
 
@@ -49,4 +50,15 @@ DO NOT send optional commentary
 ## 工具提示
 
 - 网络异常时可先执行 `source ~/proxy.sh`。
-- 可使用 `gh`、`opensrc` 和 `kimi-bridge`。
+- 可使用 `gh`、`opensrc` 和 `kimi-bridge`(操作浏览器)。
+
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the repo root), reach for it BEFORE grep/find or reading files when you need to understand or locate code:
+
+- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
+- **Shell** (always works): `codegraph explore "<symbol names or question>"` prints the same output.
+
+If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
+<!-- CODEGRAPH_END -->

@@ -31,10 +31,15 @@ threads, but the snapshot can overlap the action; callers that require
 observe-then-act ordering must wait for the snapshot result before dispatching
 the action.
 
-Desktop mutations take a process-independent lock: on macOS and Linux an
-advisory lock at `/tmp/agent-desktop-<uid>/interaction.lock`, on Windows a
-token-derived lock file. CLI and FFI builds therefore serialize mutations across
-threads, processes and different HOME values for the same user. The lock is
+Desktop mutations take a process-independent lock: an advisory
+`agent-desktop-<uid>/interaction.lock` in Darwin's per-user cache directory
+on macOS, in `/run/user/<uid>` on Linux while it exists and is private to the
+user (`/tmp` when neither logind's marker nor the runtime directory is visible;
+mutations refuse on a logind host before the runtime directory exists), and a
+token-derived lock file on Windows. CLI and FFI builds therefore serialize
+mutations across threads, processes and different HOME values for the same
+user. The lock coordinates processes that share the selected directory; a
+process that hides it in a private mount namespace is outside it. The lock is
 command-scoped, not transaction-scoped: another actor may change the UI between
 an observation and a later action, or between two separate actions.
 

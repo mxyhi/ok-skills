@@ -114,7 +114,7 @@ Danach kannst du natürlich formulieren:
 
 [`security-audit/`](security-audit/) enthält eine angepasste Anleitung zur Quellcodeprüfung, ein angepasstes Berichtsschema und den Prüfer für das Abdeckungsprotokoll von Cloudflare. [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
 
-Diese sechs Skills stammen aus [vercel-labs/agent-desktop@e8934a5](https://github.com/vercel-labs/agent-desktop/tree/e8934a5e95e1d212c74ead95cd3e4701c04eca31/skills) und enthalten jeweils die Upstream-Lizenz [Apache-2.0](agent-desktop/LICENSE).
+Diese sechs Skills stammen aus [vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills) und enthalten jeweils die Upstream-Lizenz [Apache-2.0](agent-desktop/LICENSE).
 
 ## Häufige Voraussetzungen
 

@@ -1,246 +1,100 @@
 ---
 name: agent-desktop-linux
-tags: linux-automation, accessibility, at-spi, x11, wayland, ai-agent, gui-automation, cli
+tags: linux-automation, accessibility, at-spi, ai-agent, gui-automation, cli
 requirements:
   - agent-desktop
 description: >
-  Linux platform guide for the agent-desktop CLI. Lists per command group
-  what works on X11 and on Wayland, how to check the AT-SPI accessibility bus,
-  the first-contact gotchas (app names, Chromium and Electron flags, headed
-  focus, blocked key combos), and where to find lifecycle, screenshot,
-  clipboard, tray, notification and troubleshooting details.
-  Triggers on: "linux desktop automation", "AT-SPI tree", "automate GNOME app",
-  "agent-desktop on Linux", "accessibility bus not available", "empty
-  supported_surfaces", "wayland screenshot consent", or any Linux GUI
-  interaction task.
+  Linux setup and troubleshooting for agent-desktop: the AT-SPI bus, toolkit
+  identity, X11 versus Wayland, capture consent, and headless refusals.
 ---
 
-# agent-desktop-linux
+# agent-desktop on Linux
 
-This file covers only what differs on Linux. The observe-act loop, refs, JSON
-envelope, sessions and tracing are the same on every platform.
+Use the core skill's headless observe, act, verify workflow. A platform capability
+never authorizes `--headed`; only the user's explicit request does.
 
-Needs Ubuntu 24.04+ (x86_64 or aarch64), a graphical session of the signed-in
-user and a running AT-SPI bus. Other distributions need the at-spi2-core bridge
-fix dc0dc33; Ubuntu 22.04's bridge aborts on `Action.GetActions`. The archive
-loader floor is glibc 2.35. Run the CLI inside the target apps' desktop session:
-the session bus, display and runtime directory come from its environment. A TTY
-login, an SSH shell without session variables, a container without a bus or
-another user's session sees no apps. GNOME is the measured desktop; X11 and
-Wayland sessions both work and differ in input, capture and window control.
-Observation and semantic actions need no helper tool.
+## Setup and permissions
 
-## Capability Table
+Use an `at-spi2-core` bridge with fix `dc0dc33` before observing applications.
+Ubuntu 22.04's older bridge can abort the target on `Action.GetActions`; a reachable bus does not prove it is safe.
 
-| Group | Commands | Status on Linux |
-|-------|----------|-----------------|
-| Observation | `snapshot`, `find`, `get`, `is` | Works on X11 and Wayland through AT-SPI. Supports `window`, `sheet`, `alert` and `menu`; GNOME adds shell surfaces. Virtual tray getters have limits; see the shell reference and check `status` |
-| Surfaces | `list-surfaces` | Lists an app's windows, sheets and open menus; shell reads use `snapshot --surface` |
-| Ref interaction | `click`, `right-click`, `type`, `set-value`, `clear`, `select`, `toggle`, `check`, `uncheck`, `expand`, `collapse`, `scroll-to` | Need a readable live identity and the required AT-SPI capability. See the shell reference for menu-ref resolution limits; X11 headed fallback also needs usable geometry and does not bypass identity checks |
-| Wheel scrolling | `scroll`, `mouse-wheel` | Physical wheel input; X11 and `--headed` only |
-| Pointer gestures | `double-click`, `triple-click`, `hover`, `drag` | `--headed`, X11 only. On Wayland the pointer cannot be aimed and these refuse with `ACTION_NOT_SUPPORTED` |
-| Focus | `focus` | Needs `--headed` for the focus permission. Calls AT-SPI `Component.GrabFocus` on a focusable node that is not yet `focused`, not the pointer, and verifies the state; a GTK4 app rejects the call, so `focus` ends `ACTION_FAILED` `grab_focus_rejected` there and `focus-window` is the way to focus its window |
-| Keyboard and mouse | `press`, `mouse-click`, `mouse-move`, `mouse-wheel` | `press` and text keys work on X11 and capability-detected Mutter Wayland sessions; pointer commands are X11 and `--headed`. See `references/display-servers-and-input.md` |
-| Held input | `key-down`, `key-up`, `mouse-down`, `mouse-up` | Fail closed on every platform: on Linux, `key-down` and `key-up` with `ACTION_NOT_SUPPORTED`; `mouse-down` and `mouse-up` with `POLICY_DENIED` headless and `ACTION_NOT_SUPPORTED` with `--headed` |
-| App and window | `launch`, `close-app`, `list-windows`, `list-apps`, `focus-window`, `move-window`, `resize-window`, `minimize`, `maximize`, `restore` | Launch and listing work on X11 and Wayland; `focus-window` requires X11. Other window control and graceful close need an X11 client. See `references/windows-and-lifecycle.md` |
-| Displays | `list-displays` | Works |
-| Capture | `screenshot` | X11: a window without permission; a display only under a non-compositing manager. Wayland: portal consent, with display cropping. No selector returns the primary display. See `references/capture-and-clipboard.md` |
-| Clipboard | `clipboard-get`, `clipboard-set`, `clipboard-clear` | Works; text, images and file lists. Wayland needs `wl-clipboard` |
-| Wait | `wait` | Works for ms, `--element`, `--window`, `--text`, `--menu`, `--menu-closed`, `--event`. Menu waits share the menu-surface detector; `--notification` waits for a new notification on GNOME |
-| Notifications | `list-notifications`, `dismiss-notification`, `dismiss-all-notifications`, `notification-action` | GNOME Shell only; list headless, mutations `--headed` on X11, and `dismiss-notification` and `notification-action` also need `--expected-app` or `--expected-title`. Fields are read from the shell's widget layout, verified on GNOME Shell 46.0 only, and each mutation is proven by its effect. Wayland refuses the shell pointer before input. A notification owner that is not the shell or its own helper returns `PLATFORM_NOT_SUPPORTED`. See the shell reference |
-| Shell surfaces | `open-system-surface` | Only `system-tray` and `action-center` can work. `system-tray` needs a StatusNotifierWatcher (else it refuses with `watcher: absent`); `action-center` needs proven role ancestry. `quick-settings` refuses with `shell_container_unproven`, `taskbar` always refuses, and `start-menu` and `system-tray-overflow` are not supported, though `--help` lists them. See the shell reference |
-| Cursor overlay | `cursor-overlay` | Requires an active session; see Cursor overlay below. X11 enable returns `data.rendered: true`; Wayland saves the setting with `data.rendered: false` |
-| System | `status`, `permissions`, `version`, `batch`, `skills`, `session`, `trace` | Works |
+Run `agent-desktop status` as the target's user in the same desktop session.
+It probes the AT-SPI registry through the session's accessibility bus:
+`permissions.accessibility` is `granted` when the registry answers, even if
+`list-apps` is empty. `denied` with no `supported_surfaces` means the bus is
+unavailable, not an empty desktop. Follow the reported setup suggestion.
+`automation` is `not_required`. `screen_recording` is `not_required` when the
+X11 capture probe answers and `unknown` on Wayland or an unproven display.
 
-## First Contact
+There is no accessibility permission dialog. The target must share the bus,
+including through a sandbox. Restart an app that predates the bus only after
+preserving its work. Never restart another user's or a shared host's live bus;
+use a private session and runtime directory for isolated work.
 
-- **Run `agent-desktop status` first.** An empty `supported_surfaces` means the
-  accessibility bus did not answer, not an empty desktop. Read
-  `references/bus-and-permissions.md`; do not restart a bus you did not start.
-- **`--app` takes the name `list-apps` prints** (`gnome-calculator`,
-  `nautilus`) or a desktop-entry name or id backed by verified executable and
-  argument identity, never a window title or an arbitrary registry label. A
-  desktop-entry name such as `Files` is accepted once the entry exists.
-  `list-windows --app` is exact (aliases included); `list-apps --app` combines a
-  substring of the listed name with exact adapter aliases, ignoring case.
-- **Window ids are opaque addresses** of 34 to 70 characters, valid for the
-  life of the window's process; run `list-windows` again after a restart.
-  `list-apps` rows carry `bundle_id` (desktop id when known) and
-  `process_instance`.
-- **GTK4 apps nest deeply.** `--max-depth` and `--skeleton` count semantic
-  levels, so empty layout wrappers add output levels. `-i --compact` still
-  shows nested nameless `group` nodes: read past them.
-- **An empty file view does not prove an empty folder.** If an icon view
-  exposes no file items, try an available list or detailed view, then take a
-  fresh snapshot and verify which items the application exposes.
-- **A window appears before its content.** Run
-  `wait --window "Text Editor" --app gnome-text-editor` first, then
-  `wait --text`, which matches a node's own name, value or description. For a
-  web-engine app (detected from its AT-SPI toolkit metadata), a window
-  observation waits for three equal full reads and a web-document role, or a
-  requested depth cut. A shell with no document yet stays incomplete when the
-  budget ends. A `--timeout` shorter than the first read returns `TIMEOUT`,
-  never a partial tree.
-- **A ref must have been unique.** Linux stores no element address, so a ref
-  resolves only when it was the only element in the window its snapshot
-  captured with its role, native id, name and description, and exactly one live
-  element still matches. Uniqueness is counted over the whole window, not over
-  the shallow tree a `--skeleton` or `--max-depth` snapshot presents, so a twin
-  the shallow tree never showed still refuses the ref.
-  Position, size and value never count as identity, so a layout change does not
-  by itself stale a ref, but a twin does: identical buttons, or views that share
-  a role and carry no other field, refuse with `AMBIGUOUS_TARGET`,
-  `details.kind: identity_not_unique`, before anything reaches the app, and an
-  element that is gone is `STALE_REF`, `saved_ref_absent`. Take a
-  fresh snapshot after a list changes. To pick one of two identical controls on
-  X11, use `--headed mouse-click --xy`; a Wayland session refuses headed pointer
-  input, so there the twin has neither a ref nor a pointer path. A ref belongs
-  to the window it was taken in, so two windows with the same title each
-  resolve their own refs.
-- **Chromium and Qt apps need a launch flag or variable** to appear on the bus;
-  Electron apps need none, only `--no-sandbox` where `chrome-sandbox` is not
-  setuid. See `references/troubleshooting.md`.
-- **Headed ref actions need a window that can take focus.** A window the
-  window manager never activated ends `activation_not_granted`. See
-  `references/windows-and-lifecycle.md`.
-- **A GTK4 secret field can show its text.** Only a password role is withheld.
-  Treat a GTK4 entry with hidden characters as readable by every observation
-  command.
-- **Blocked key combos refuse without `--force`.** See
-  `references/display-servers-and-input.md`.
-- **After opening a menu-role popup, inspect `data.surfaces`.** A `menu` entry
-  leads to `snapshot --surface menu --app <name> -i`. If absent, use
-  `wait --menu` and `list-surfaces` before assuming the opener failed. A
-  list-backed dropdown is part of the window, not a menu surface; see the shell
-  reference.
-- **Shell pointer input requires receiver proof.** On X11 a headed shell click
-  is proven from the shell's own tree: the receiver must be the target and stand
-  still, or the click refuses before any pointer event. Wayland shell clicks
-  refuse. Notifications need the GNOME notification service; tray snapshots also
-  need a StatusNotifierWatcher.
-- **The state root must be private.** A group-writable or world-accessible
-  `AGENT_DESKTOP_HOME` or `~/.agent-desktop` makes `snapshot` fail with
-  `INTERNAL`; run `chmod 700` on it or let the tool create it.
+## Platform behavior
 
-## Wait for a window
-
-Wait for an app window to appear (`--window` requires a title or title substring):
-
-```bash
-agent-desktop wait --window "Text Editor" --app gnome-text-editor --timeout 10000
-```
-
-To wait for a close that you cause, batch it so the baseline is taken before the
-close (Calculator has no unsaved-document prompt to interrupt it):
-
-```bash
-agent-desktop batch '[{"command":"close-app","args":{"app":"gnome-calculator"}},{"command":"wait","args":{"event":"window-closed","app":"gnome-calculator","timeout":10000}}]' --stop-on-error
-```
-
-To watch someone else close a window, start
-`agent-desktop wait --event window-closed --app gnome-text-editor --timeout 10000`
-before they close the window. There is no `--window-closed` flag.
-
-## Cursor overlay
-
-Start a session and pass its returned ID to every overlay command:
-
-```bash
-session_id=$(agent-desktop session start --name docs-example | jq -r '.data.session_id')
-agent-desktop cursor-overlay enable --session "$session_id"
-agent-desktop cursor-overlay disable --session "$session_id"
-agent-desktop session end "$session_id"
-```
-
-Without a session, `cursor-overlay enable` and `disable` return `INVALID_ARGS`.
-On X11, enable returns `data.rendered: true`; on Wayland it saves the setting
-and returns `data.rendered: false` without drawing an overlay.
-
-`session start --cursor --multi-agent` returns `data.rendered: false`, because
-nothing is drawn until an agent acts. On X11 each agent id then gets its own
-cursor; on Wayland none is drawn.
-
-## What differs on Linux
-
+- Semantic AT-SPI observation and actions work on X11 and Wayland. A reachable
+  accessibility bus does not establish pointer, window-control, capture, shell,
+  notification, or tray capability.
+- GTK refs can retain native element addresses and ancestry.
+  Chromium, Qt, and unknown-toolkit refs must be unique in the window or inside their nearest unique ancestor. Take fresh refs after list changes; a narrower drill does not disambiguate identical twins.
+- Element tokens exist for GTK3 and GTK4 refs; other toolkits resolve by the capture proof. A destroyed GTK ref that was unique at capture—and did not rely on a nameless node's text (`content`) or a role-only proof—lands on the one live element matching its proof and reports `details.ref_resolution` with `landed_on: replacement`: check it is the element you meant. A ref whose menu closed is `STALE_REF` with `details.kind` `surface_closed` or `menu_closed` and `retryable: false`: reopen the menu, snapshot it, and use the new ref.
+- A table reports `row_count` and `column_count`, and a large sheet is read by its cells
+  in view. While a window shows a sheet read this way, a ref that carries no native element
+  address is refused: a twin could sit among the cells that were not read. A cell's text is
+  its `value`. Where a spreadsheet names a cell by its
+  address, get it with `find --role cell --name B7 --root '<table ref>'`. `set-value` on an editable
+  cell takes a number; text has no background route and is refused. `click` and `select`
+  on a table cell select it where the table supports that; a GTK3 tree view does not.
+- A write is judged by a read after it, never by the reply. `set-value`, `type` and `clear` on a field that still holds its old text after the write return `ACTION_FAILED` with `details.cause` `write_ignored` and the delivery `delivered_unverified`, which is unsafe to retry: a setter that normalizes its input may have run its handler. Read the field before you retry. A field marked read-only is refused before any write, as `not_delivered`. A deadline that ends after the write was sent is `delivery_uncertain`. A secure field is never read back, so its result carries no `verified`, and its text is shown as `[withheld]` in any error.
+- GTK4 list-backed dropdowns stay in the window tree. Use `wait --text` and
+  `snapshot --root` to read their contents, not a menu-surface wait.
+  Menu-role popups use the menu surface instead.
+- Popup and dialog openers can take the foreground and refuse headless.
+  Qt combo selection needs pointer input to commit rather than highlight a row: headless `select` of a combo option is refused `POLICY_DENIED` with `details.kind: pointer_required` and sends nothing. On X11 `select --headed @<option> <value>` on a collapsed combo clicks the combo open, waits up to 2 s for it to read expanded with the option on screen, clicks the option, and is `delivered_verified` only when the combo value reads back; an option that never shows is `ACTION_FAILED` `option_not_shown`, `delivered_unverified`, because the opening click was sent. A check box with no accessibility action, as a GTK 4 check button, changes only by a pointer click: on X11 `--headed` `check`, `uncheck` and `toggle` click it and read the state back, and headless they are refused `POLICY_DENIED` with `details.kind: pointer_required` and send nothing.
+  Stop on a headed-only refusal instead of changing mode. Headless `restore` of a minimized window and headless `minimize` of the focused window refuse with `POLICY_DENIED`; the system raises or moves focus.
+- Headless `focus-window` always returns `POLICY_DENIED` and sends nothing. A headless `focus` on a ref that takes key focus also returns `POLICY_DENIED`. Use `--headed focus-window` only when the user asks for a visible focus change.
+- A headless graceful `close-app` of a native Wayland client returns `ACTION_NOT_SUPPORTED` (`details.cause: wayland_session`). `--force` discards unsaved work.
+  When it cannot read the focused window it fails with `POLICY_DENIED` (`details.kind: focus_unreadable`) before any close request is sent.
+- `press --app` works headless only when the target's window is active; on Wayland, which names no active window, when an accessibility frame of the target's process reports the focus. Otherwise it sends nothing and returns `ACTION_FAILED` (`details.check: window_active`), or `STALE_REF` when the window has no process identity.
+- `snapshot --surface menubar` returns `INVALID_ARGS` on Linux. Open the menu with its menu button ref (`--headed`), then use `snapshot --surface menu`.
+- A Qt toggle button that offers only the `Toggle` action (no `Press`) flips its checked state on a headless `check` or `toggle`, but the app may not react as it does to a click (for example, a panel does not open). Verify the app's own result; when only a click opens it, the user must ask for `--headed`.
+- `permissions` and the other read-only probes connect to the accessibility bus without announcing a listener, so they never look like an assistive client to Chromium or Electron. A command that reads a tree announces one.
+- On X11 a command that sent keys ends up to 200 ms after its last key, before the accessibility connection closes. The last client leaving mid-key can crash GTK 3, Chromium and Electron apps.
+- A node whose `GetActions` does not answer within 300 ms is read by index from `NActions` and `GetName`, so WebKitGTK and Chromium content stays in the tree. When that also fails, the node keeps its place and its actions field is failed. Chromium and Electron web text fields expose no writable accessibility interface (only `Text`, no `EditableText` or `Value`), so headless `type`, `set-value` and `clear` refuse with nothing sent; only `type --headed` fills them, when the user allows headed mode.
+- On X11 a toolkit that draws at a device scale (GTK with `GDK_SCALE`, Qt with `QT_SCALE_FACTOR`, a scaled GNOME session) reports coordinates in logical pixels while the window sits at physical pixels. Snapshot and `get` bounds, headed clicks and the cursor overlay use physical pixels: the factor is the quarter-step scale from 1.0 to 4.0 (fractional scales such as 1.5 included) that the window's X client size shows over the size the frame reports. A surface whose scale is not measured refuses pointer aim; see the `ACTION_NOT_SUPPORTED` row. There, GTK 3 and Qt bounds stay in the toolkit's logical pixels and GTK 4 nodes have none. A per-display renderer process draws the cursor overlay and the typing caret and outlives the command that started it: `cursor-overlay disable` removes it, and it also exits 30 s after the last cursor or when the session ends.
+- A GTK4 list or grid view has no row nodes, so `select` and `click` cannot pick a row. A headless `select` on a GTK4 list box is refused with `selection_index_unproven`: the toolkit gives no promise that its selection indices name the rows it presents, so only `--headed` on X11 clicks the row. GTK3 gives no position for a widget scrolled out of its view. `scroll-to` aims by the nearest sibling that GTK3 still places. With no placed sibling it returns `ACTION_FAILED` with `details.cause: target_position_unknown`, `not_delivered`, and scrolls nothing. Move the container's scroll bar with `set-value <scrollbar ref> <value>`, take a fresh snapshot, and use the new ref.
+- A window can precede its content. Wait for the application's observable result; an accepted AT-SPI call or a changed selected value does not prove that handlers ran. Wait for each effect before another click. A headless action reports `details.foreground` from a front read before and after it: `no_explicit_activation`, `observed_front_preserved`, `intrusion_observed`, `restored` (the front changed and the adapter gave it back) or `unobservable` (a front read failed). On `intrusion_observed`, run `focus-window` on the window that had the focus.
+- `mouse-click --window-id <id> --window-xy X,Y` is headless: the live window frame places the point, the element under it takes the same click as `click <ref>`, and it never moves the pointer or raises the window. A click that would show a menu or open a dialog is refused with `POLICY_DENIED` without `--headed`. Side-specific modifiers such as `lsuper`, `rsuper`, `lalt`, `ralt`, `lctrl` and `rshift` name one physical key.
+- With `WAYLAND_DISPLAY` unset and `DISPLAY` naming an Xwayland, the window listing classifies frames as on a Wayland session: the display answers the `XWAYLAND` extension, so native Wayland windows are listed and the compositor frames are not read as X11 windows. An Xwayland that does not answer is read as plain X11.
+- On a Wayland desktop, keys go to `org.gnome.Mutter.RemoteDesktop` only when it has a live owner and that owner holds the listener of `WAYLAND_DISPLAY`; a name that is only activatable is refused without being started, and another owner is refused `ACTION_NOT_SUPPORTED`, `not_delivered`, with `details.cause: input_service_not_compositor` before any call to it. With that service, `press --window-id` refuses before any session opens (`details.check: window_active`, `details.cause: exact_window_focus_unconfirmed`), because a seat route cannot name the receiving window; `press --app` works. Every key down is written to a held-input record before it is sent. A dead call's record is released before the next physical input, and by `status`, `permissions` and every command that reads the accessibility tree or the screen; `list-windows`, `list-apps`, `list-displays`, the clipboard commands, a duration `wait`, `version`, `skills`, `session`, `sandbox`, `trace` and `cursor-overlay` leave it. `details.emergency_release_posted` is true only when the display server or compositor accepted a release, and it appears on a physical `click`, `double-click`, `triple-click`, `right-click` or `scroll` of a ref, a shell control click, `notification-action`, a coordinate `mouse-click`, `drag`, `press --app` and a failed physical input of the command that released it; a read-only command that released the record does not report it. A dead call's record that cannot be read whole is set aside and the next physical input is refused once (`details.cause: held_input_record_unreadable`); one whose release went out but that cannot be removed refuses the input with `details.cause: held_input_record_not_removed` and `emergency_release_posted: true`. On X11 and Wayland the held-input records live under `XDG_RUNTIME_DIR`; when it is a symlink, another user's, or open to group or other users, physical input is refused `not_delivered` (`details.cause: held_input_unrecorded`).
+- Headed input on Wayland goes through the compositor's virtual keyboard and pointer where it advertises them (`status` then shows `data.session.routes.keyboard` and `pointer` as `headed_only`), else through a desktop-portal RemoteDesktop grant: run `agent-desktop permissions --request` once, a person answers the consent dialog, and without a grant a headed `press`, `mouse-click`, `drag` or `click` fails with `PERM_DENIED` naming that command. Portal input uses one EIS connection, sends each key as the code the device's own keymap gives it (a device with no keymap or with several layouts is refused with `keyboard_layout_unproven`) and needs an output-local position to fall in a region that names the output; `permissions --request` returns `PERM_DENIED` with `details.kind: automation_permission_pending` at once while a helper holds the dialog open for 120 s: answer it, then run `permissions`, where `data.automation` is `granted` once the grant is stored and `denied` with the reason while it waits or after a refusal or no answer. A stored grant restores without a dialog for a later command from the same app scope as the request (measured); another app scope is not measured. Otherwise use a sandbox; window operations can use a mapped Xwayland client. Window control of a native Wayland window (`focus-window`, `resize-window`, `move-window`, `minimize`, `maximize`, `restore`) is refused. A toplevel handle and an AT-SPI frame share no authoritative key: no protocol event carries a pid, the title is the only shared key, twin windows match both, and a window can have no frame (probes P10-3, P10-5, P10-6, P10-11). The refusal carries `details.correlation` (`none`, `hint` or `ambiguous`) and `details.reason: "no_authoritative_join"`. The window listing still shows the window. Use a mapped Xwayland client or a sandbox. On a native Wayland window a headed ref click that needs the pointer is refused at once with `ACTION_NOT_SUPPORTED` (`details.reason: display_mapping`) and sends nothing; a toolkit that exposes the action still clicks through it, so run the click without `--headed`.
+- Authorized physical `type` sends a newline as `Return` on X11 too and refuses a tab and other control characters. On Wayland it sends a newline as `Return` and a tab as `Tab`, which can submit a form or move focus instead of inserting literal text. Physical `type` or `press` that cannot record held input (no `XDG_RUNTIME_DIR`, or an X11 display that is not a local socket) is refused before the window is activated or the element is asked for the focus (`details.cause: held_input_unrecorded`, `not_delivered`); a headed `press --app` or `--window-id` is refused before its first key. A refusal after a focus write sends no key and carries `details.focus_outcome: uncertain`: `delivery_uncertain` when the `GrabFocus` reply was lost, `delivered_unverified` after an answered `GrabFocus` or a click into the field, with `physical_delivery_started` true only after that click. A `GrabFocus` the toolkit rejects is no focus write. Read the focus before you retry.
+- Wayland per-window screenshots are unsupported; display capture tries the compositor's screen-copy protocols first, then falls back to a portal that can ask for consent. `list-displays` reads Mutter's DisplayConfig, then the compositor's `wl_output` and `xdg_output`; a compositor that answers neither is `PLATFORM_NOT_SUPPORTED`.
+  Ask the user before a visible consent flow, and do not retry a pending request in a loop. Consent dialogs are the user's to answer. A ref action, a shell control click, `press --app`, `press --window-id`, `press escape`, `mouse-click --window-id`, and on X11 a targetless `press`, or a `mouse-click`, `mouse-move`, `mouse-wheel` or `drag` on a window of a process that owns an `org.freedesktop.impl.portal.*` name on the session bus, is `POLICY_DENIED` with `details.kind: consent_surface` and sends nothing, whatever the flags. Where the owner of the focused or pointed-at window cannot be read, as on Wayland, on an unreadable X11 client list, or on a window with no `_NET_WM_PID`, a targetless key, pointer or drag is refused the same way while any portal backend name is owned on the session bus; that refusal carries no `pid`. Reading the dialog stays allowed.
+  GNOME draws monitors of different scales at the largest scale, so a `--screen` capture of a lower-scale monitor reports that larger scale in `scale_factor`. An image whose size fits no layout is `PLATFORM_NOT_SUPPORTED` with `details.reason: "display_mapping"`. A monitor turned by 90° or 270° reports the turned size, and a transform beyond the eight Wayland defines is `PLATFORM_NOT_SUPPORTED` with `details.reason: "monitor_transform"`.
+- X11 capture depends on compositing: a covered noncomposited window may have no readable pixels, and a
+  composited desktop may not support whole-screen capture. Neither failure authorizes focusing the target.
+- Shell notifications need the supported GNOME service; tray reads need a StatusNotifierWatcher. A missing service is an error. The shell tree holds no notification id, so no signal ties to an entry. A resident notification's action is reported `delivered_unverified` with `ACTION_FAILED` because the entry stays; only an entry that left the list counts as delivered. The shell shows the message list only while it is open: headless `list-notifications` refuses `ACTION_NOT_SUPPORTED` `message_list_closed` and sends nothing; with `--headed`, the list and every notification mutation open a closed list and close it again. `--headed dismiss-all-notifications` closes one entry at a time, about 0.5 s each on GNOME 46, so one call clears about ten within its 5 s budget and ends `ACTION_FAILED` `dismiss_incomplete`, `delivered_unverified`: repeat the same command until `details.remaining_count` is 0. The message list does not scroll through accessibility: an entry below the display edge refuses `notification-action` and `dismiss-notification` with nothing sent; dismiss the entries above it, or use `dismiss-all-notifications`, which reaches it as the list shrinks. `open-system-surface` returns no `window` for a shell surface; read it with `snapshot --surface action-center --app <shell app from list-apps>`.
+- Password-role values are withheld, but a field that only masks its text can be readable. Treat observation output as sensitive.
+- `launch` accepts a program on PATH, an absolute path, an installed desktop id, or an unambiguous desktop entry name. A script launch attaches only to the interpreter process that runs that script, never to another script of the same interpreter. `--no-attach` refuses any running process of the same program (the same executable, or the interpreter running the same script) whatever its arguments. Use process and window identity from observations rather than guessing from a window title. Without `--activate`, a launch on X11 gives the focus and window order back and reports `focus_returned: true`, or `false` with a suggestion; a headless click that opens a dialog is guarded the same way.
+- `press escape --app <app> --window-id <id>` on a background window with a showing native popup closes it only via a dismissal action (or GTK3 combo box `Press`) and reports `delivered_verified` once gone. Web content and buttons without a dismissal action keep the focus refusal; it never collapses a tree row.
 - Sandboxes are not available on Linux yet. To run agent-desktop in a container you manage yourself, see `agent-browser.dev/desktop/guides/docker-container`.
 
-- Firefox/Gecko `select` can change the selected value without firing `change`
-  or `input` events, so dependent page handlers do not run. The result stays
-  `delivered_unverified` even when value readback matches. Check the dependent
-  application effect before continuing: value readback alone is no commit proof.
-- Two `click` calls on one GTK4 button less than about 250 ms apart act once.
-  Both answer `ok: true` with `delivered_unverified`. To click one button
-  several times, wait for the effect between the clicks: use
-  `wait --element <ref> --predicate value --value <expected>` on the element
-  that shows the result, or `wait 300`.
-- Ref actions are semantic AT-SPI calls that never move the pointer or change
-  the active window. Under `--headed`, ref `click`, `right-click` and `type` try
-  physical input first and fall back to the semantic action only after a
-  `not_delivered` refusal (Windows works the other way round). On Wayland, headed
-  pointer commands and a headed `select` refuse at once with
-  `ACTION_NOT_SUPPORTED`, cause `wayland_session`; a headed `type` needs the
-  Mutter RemoteDesktop capability. `references/display-servers-and-input.md`
-  has the full rules.
-- `select` tries the semantic route first and the pointer second; the pointer
-  route needs an explicit `--headed` request on X11. A Qt combo's semantic
-  selection only highlights its popup row, so headless selection refuses with
-  `POLICY_DENIED`, kind `pointer_required`, before changing that highlight.
-  Headed, on a list whose toolkit index cannot be mapped to the
-  row (a GTK4 list) it clicks the row and checks its `selected` state; on a
-  combo with no semantic opener (a libadwaita combo row) it clicks the combo
-  open, selects the choice through the popup's own list and checks the value the
-  combo shows. Headless, a list refuses with `selection_index_unproven`, and a
-  combo with no semantic opener with `POLICY_DENIED`, kind `pointer_required`,
-  unless the combo already shows the choice. A GTK4 drop-down that opens through
-  its own toggle takes `select` without `--headed` and checks the value it
-  shows.
-- A ref can expose no safe semantic mutation route. Headless requests then
-  return an unsupported-action error without inventing `hidden` or `disabled`
-  state and without switching to physical input. GTK4 entry and password
-  `Activate` actions are one such case: use `type` to edit the field, or request
-  `--headed` explicitly when a pointer click is intended.
-- Opening a native Wayland Qt combo returns `ACTION_NOT_SUPPORTED`, kind
-  `native_popup_requires_input`, before invoking its action. Qt needs a user
-  input serial to show that popup. An already open combo may be collapsed;
-  Qt windows proven to use Xwayland retain their semantic opener.
-- Headless `type` writes through `EditableText`. A terminal's text node is a
-  `textfield` named `Terminal` whose only action is `RightClick`; headless
-  `type` on it is `POLICY_DENIED` with check `supported_action`, and its value is
-  null. It receives keys only under `--headed`.
-- In key combos `cmd` and `meta` are the Super key. Key names are the macOS and
-  Windows names plus X keysym names. `press` takes mapped keys only; `type`
-  handles characters the layout cannot produce.
-- Window ops act on X11 clients; `focus-window` and headed scoped `press` require
-  an X11 session. Headless scoped `press` requires live target focus on either
-  display server. Focusing a window on another workspace can switch the user's
-  current desktop.
-- The exact FFI ref calls (`ad_resolve_element_exact` and
-  `ad_execute_ref_action_exact_with_policy`) fail with `ACTION_NOT_SUPPORTED` on every
-  platform; their bounds rule applies first: bounds must be window-relative.
-- A ref re-identifies a unique element, not a widget instance. A toolkit that
-  destroys and recreates its rows (GTK4, Qt6) resolves a ref with a unique name
-  onto the replacement, so the action lands on the new element. Identical
-  controls are refused as `AMBIGUOUS_TARGET` instead.
-- A toolkit that keeps a removed widget listed (GTK4 unparented, Qt6
-  `setParent(None)`) lets a ref resolve onto a control the user can no longer
-  see. GTK4 then answers `ok` with `delivered_unverified` and no effect. No
-  identity rule reaches this; check the application's own effect.
+## Troubleshooting
 
-## References
+Read the disposition before applying a fix. Match both the code and message.
 
-- `references/bus-and-permissions.md`: bus bootstrap, the three bus states,
-  `status` and `permissions` output, state-root rules.
-- `references/display-servers-and-input.md`: X11 versus Wayland table,
-  `press`, `type`, pointer, wheel, drag, blocked combos, key names.
-- `references/windows-and-lifecycle.md`: `launch`, `close-app`, window ops,
-  focus, workspaces, stopped apps, background `press`.
-- `references/capture-and-clipboard.md`: `screenshot` on X11 and Wayland,
-  the Wayland consent dialog, clipboard owner and helper.
-- `references/shell-tray-and-notifications.md`: menus and GTK4 popovers, GNOME
-  Overview/top bar, shell reads and input, notification identity guards, SNI
-  and AppIndicator requirements and refusals, sandbox guidance.
-- `references/troubleshooting.md`: symptom-to-cause map, Chromium, Electron
-  and Qt flags, toolkit limits, error codes with `platform_detail`.
-
-Read any file from the binary:
-`agent-desktop skills get agent-desktop-linux references/troubleshooting.md`.
+| Code and message pattern | Cause and fix |
+| --- | --- |
+| `PLATFORM_NOT_SUPPORTED`: session bus or accessibility bus unavailable | Run in the target's desktop session. Install `at-spi2-core` if missing and share the accessibility bus with sandboxed targets; do not restart a shared live bus. |
+| `WINDOW_NOT_FOUND` for a window id whose app still runs | Repeat the command with `--app <app>`. An app that does not answer then returns `TIMEOUT` with `details.kind: frames_unanswered`. |
+| `APP_NOT_FOUND`: running but not on the accessibility bus | The process has not registered or its toolkit is inaccessible. Preserve work before restarting; Chromium may need `--force-renderer-accessibility`, and Qt needs `QT_ACCESSIBILITY=1` at launch. |
+| `STALE_REF`: `Stored ref does not match any live element` (`resolve_no_candidate`) | The adapter could not land the ref. Take a fresh snapshot in the same session; do not infer delivery from the missing target. |
+| `POLICY_DENIED`: foreground, popup, dialog, or pointer required | The operation cannot run headless. Stop and tell the user which operation needs headed mode; do not add `--headed`. |
+| `ACTION_NOT_SUPPORTED`: Wayland pointer input, window operation, or native popup requires input | The display server or toolkit cannot provide the route. Use an exposed semantic operation when available, or report the capability limit. |
+| `ACTION_NOT_SUPPORTED`: `details.reason: display_mapping`, `not_delivered` | The window's scale or place on the display is unproven, so no pointer position is. `details.cause` is `ratio_unmatched`, `no_window_origin`, `no_unique_client`, `no_native_evidence`, `origin_disagrees` or `popup_unmeasured`. Use a semantic operation, or report the limit. |
+| `PERM_DENIED` or `TIMEOUT`: screenshot portal consent | The portal denied capture or is waiting for the user. Ask the user to handle consent; do not loop or attempt to automate the inaccessible prompt. |
+| `PLATFORM_NOT_SUPPORTED`: missing clipboard owner helper or `wl-clipboard`; `APP_UNRESPONSIVE` from `clipboard-set` | X11 needs the shipped owner helper beside the binary; Wayland needs `wl-copy` and `wl-paste`. Repair the installation instead of treating the clipboard as empty. `APP_UNRESPONSIVE` is `delivered_unverified`: the read-back did not see the new bytes. It compares one type's bytes, `UTF8_STRING`, `image/png` or `text/uri-list` on X11 and the written type on Wayland; other X11 types are only checked as offered. On X11 the new owner keeps running, because it may hold the clipboard, and the next `clipboard-set` or `clipboard-clear` stops it. Check with `clipboard-get` before a retry. |
+| `PERM_DENIED`: `private file parent is accessible by group or other users` or `is not owned by the effective user` | The state root is not private or belongs to another user. Run `chmod 700 "${AGENT_DESKTOP_HOME:-$HOME/.agent-desktop}"`, or point `AGENT_DESKTOP_HOME` at a new directory under your home and let the tool create it; do not take over someone else's state. |
+| `STALE_REF`: `process identity cannot be proven` (`process_identity_unproven`) | The host's boot id is unreadable, so a stored pid and start time cannot be told from another boot's process. Nothing was sent. Take a fresh snapshot of the live app and use the new ref. `list-apps` and `wait` still work. |

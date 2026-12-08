@@ -114,7 +114,7 @@ Claude Code または Codex のグローバル指示は [`CLAUDE_AGENTS.md`](CLA
 
 [`security-audit/`](security-audit/)は Cloudflare のソースレビュー手順とレポート形式を調整したもので、レビュー範囲の記録を検証するツールも含みます。 [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
 
-この 6 つのスキルは [vercel-labs/agent-desktop@e8934a5](https://github.com/vercel-labs/agent-desktop/tree/e8934a5e95e1d212c74ead95cd3e4701c04eca31/skills) から取り込み、それぞれに上流の [Apache-2.0](agent-desktop/LICENSE) ライセンスを同梱しています。
+この 6 つのスキルは [vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills) から取り込み、それぞれに上流の [Apache-2.0](agent-desktop/LICENSE) ライセンスを同梱しています。
 
 ## よくある前提条件
 
