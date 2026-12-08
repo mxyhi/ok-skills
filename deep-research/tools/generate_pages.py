@@ -97,17 +97,17 @@ def gen_html(reports, local=False, out_dir=None):
     now = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     repo = os.environ.get('GITHUB_REPOSITORY', 'hoolulu/deep-research')
     base = f'https://github.com/{repo}/blob/main'
-
+    
     lang_counts = {}
     for r in reports:
         lang_counts[r['lang']] = lang_counts.get(r['lang'], 0) + 1
     lang_order = sorted(lang_counts.items(), key=lambda x: (0 if x[0] == 'zh' else 1 if x[0] == 'en' else 2, -x[1]))
-
+    
     chips = ''
     for code, cnt in lang_order:
         name = LANG_NAMES.get(code, code)
         chips += f'<button class="lc" data-lc="{code}" onclick="fc(this)">{name} <span class="lcn">{cnt}</span></button>'
-
+    
     seen = set()
     lo = ''.join(f'<option value="{c}">{n}</option>' for c, n in LANG_NAMES.items() if (c in seen or seen.add(c) is None) and any(r['lang'] == c for r in reports))
     mo = ''.join(f'<option value="{m}">{MODE_LABELS.get(m,m.title())}</option>' for m in sorted(set(r['mode'] for r in reports)))

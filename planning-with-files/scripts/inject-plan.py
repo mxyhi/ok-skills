@@ -52,8 +52,6 @@ Windows runs the shell chain through Git Bash and nothing else:
     of a plan line ending in "\\r\\r\\n" loses both carriage returns.
   * Command substitution discards NUL bytes, so a NUL in .active_plan or in
     an attestation file is dropped rather than making the value invalid.
-  * awk prints an uninitialized counter as the empty string, so a smart view
-    of a plan with no completed phase reads "phases: /3 complete".
   * Cache keys are spelled with the launching shell's $PWD (handed over as
     PWF_SHELL_PWD, excluded from MSYS path conversion), so both routes share
     one turn-marker slot and one progress-guard slot per plan.
@@ -96,7 +94,7 @@ PROGRESS_VIEW_LIMIT = 32768
 
 NUDGE = (
     "[planning-with-files] Update progress.md with what you just did. "
-    "If a phase is now complete, update task_plan.md status."
+    "Check off verified items in task_plan.md before marking the phase complete."
 )
 
 _SLUG_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*\Z")
@@ -361,6 +359,7 @@ def safe_snapshot(source, root, maximum):
     def acceptable(info):
         return (
             stat.S_ISREG(info.st_mode)
+            and info.st_nlink == 1
             and info.st_size <= maximum
             and not (getattr(info, "st_file_attributes", 0) & REPARSE)
         )
@@ -386,7 +385,7 @@ def safe_snapshot(source, root, maximum):
                     part, os.O_RDONLY | O_DIRECTORY | NO_FOLLOW, dir_fd=current_fd
                 )
                 directory_fds.append(current_fd)
-            source_fd = os.open(parts[-1], os.O_RDONLY | BINARY | NO_FOLLOW, dir_fd=current_fd)
+            source_fd = os.open(parts[-1], os.O_RDONLY | BINARY | NO_FOLLOW | os.O_NONBLOCK, dir_fd=current_fd)
             if not acceptable(os.fstat(source_fd)):
                 return None
         else:
@@ -650,52 +649,161 @@ def secure_progress_marker(directory, key, now_x, now_c):
 # Structure-aware plan extraction (port of the smart_plan_extract awk).
 # --------------------------------------------------------------------------
 
+class _MarkdownLists:
+    """Track list indentation so examples and nested tasks stay distinct."""
+    _list_marker = re.compile(br"(?:[-+*]|[0-9]{1,9}[.)])([ \t]+|$)")
+    _inline_token = re.compile(br"\\.|`+|<!--")
+
+    def __init__(self):
+        self.columns = []
+        self.fence = b""
+        self.fence_length = 0
+        self.fence_base = 0
+        self.comment = False
+
+    def _visible_text(self, line):
+        """Mask HTML comments outside escaped literals and inline code spans."""
+        visible = []
+        start = pos = 0
+        while pos < len(line):
+            if self.comment:
+                end = line.find(b"-->", pos)
+                pos = len(line) if end < 0 else end + 3
+                visible.append(b" " * (pos - start))
+                self.comment = end < 0
+                start = pos
+                continue
+            token = self._inline_token.search(line, pos)
+            if token is None:
+                break
+            pos = token.end()
+            if token[0].startswith(b"\\"):
+                continue
+            if token[0].startswith(b"`"):
+                # An unmatched run of backticks is ordinary text.
+                closer = re.search(br"(?<!`)" + token[0] + br"(?!`)", line[pos:])
+                if closer:
+                    pos += closer.end()
+                continue
+            visible.append(line[start:token.start()])
+            start = token.start()
+            self.comment = True
+        if self.comment and start < len(line):
+            visible.append(b" " * (len(line) - start))
+        else:
+            visible.append(line[start:])
+        return b"".join(visible)
+
+    def task_state(self, line):
+        if self.comment:
+            self.visible = self._visible_text(line)
+            return self._markdown_state(self.visible)
+        self.visible = line
+        state = self._markdown_state(line)
+        if state is None or b"<!--" not in line:
+            return state
+        self.visible = self._visible_text(line)
+        return state if self.visible.strip(b" \t") else None
+
+    def _markdown_state(self, line):
+        """Skip Markdown examples and identify unchecked task items."""
+        content = line.lstrip(b" \t")
+        indent_length = len(line) - len(content)
+        indent = len(line[:indent_length].expandtabs(4))
+        if self.fence:
+            if content and indent < self.fence_base:
+                self.fence = b""  # The containing list ended before its fence closed.
+            else:
+                marker = content.rstrip(b" \t")
+                if (indent <= self.fence_base + 3 and len(marker) >= self.fence_length
+                        and marker == self.fence * len(marker)):
+                    self.fence = b""
+                return None
+        if not content:
+            return None
+        while self.columns and self.columns[-1] > indent:
+            self.columns.pop()
+        base = self.columns[-1] if self.columns else 0
+        if indent > base + 3:
+            return None  # Indented code can't create a list or a task.
+        if content.startswith(b">"):
+            return None
+        pos = indent_length
+        column = indent
+        saw_item = False
+        while True:
+            item = self._list_marker.match(line, pos)
+            if item is None:
+                break
+            saw_item = True
+            marker_end = column + item.start(1) - pos
+            tab_offset = marker_end % 4
+            padding = len((b" " * tab_offset + item[1]).expandtabs(4)) - tab_offset
+            column = marker_end + padding
+            pos = item.end()
+            base = column if pos < len(line) and 1 <= padding <= 4 else marker_end + 1
+            self.columns.append(base)
+            if column > base + 3:
+                return None
+        content = line[pos:]
+        if content.startswith(b">"):
+            return None
+        marker = re.match(br"(`{3,}|~{3,})", content)
+        if marker and (marker[1][:1] != b"`" or b"`" not in content[marker.end():]):
+            self.fence = marker[1][:1]
+            self.fence_length = len(marker[1])
+            self.fence_base = base
+            return None
+        return bool(saw_item and re.match(br"\[ \](?:[ \t]|$)", content))
+
+
 def smart_plan_extract(data):
-    """Return the smart view bytes, or None where the awk exits 9."""
-    state = {
-        "inphase": False,
-        "curprog": False,
-        "curbuf": b"",
-        "act": b"",
-    }
-    total = 0
-    done_n = 0
+    """Return the smart view using the validated phase grammar (#377)."""
+    phases = []
+    phase = None
+    malformed_heading = False
+    markdown = _MarkdownLists()
     title = b""
     keep = b""
     insec = b""
-    dhdr = b""
-    dsep = b""
     drows = []
-
-    def close_phase():
-        if state["inphase"] and state["curprog"] and state["act"] == b"":
-            state["act"] = state["curbuf"]
-        state["inphase"] = False
-        state["curprog"] = False
-        state["curbuf"] = b""
-
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
     records = data.split(b"\n")
-    ends_with_newline = bool(records) and records[-1] == b""
-    if ends_with_newline:
+    terminated = records[-1] == b""
+    if terminated:
         records.pop()
-    last_index = len(records) - 1
     for index, line in enumerate(records):
-        # Git for Windows' gawk reads in text mode: a CRLF-terminated record
-        # reaches the script with that carriage return already gone, and the
-        # script's own sub(/\r$/, "") then removes one more.
-        terminated = index < last_index or ends_with_newline
-        if os.name == "nt" and terminated and line.endswith(b"\r"):
+        if os.name == "nt" and (index < len(records) - 1 or terminated) and line.endswith(b"\r"):
             line = line[:-1]
-        if line.endswith(b"\r"):
-            line = line[:-1]
+        line = line[:-1] if line.endswith(b"\r") else line
+        raw_line = line
+        unchecked = markdown.task_state(line)
+        if unchecked is None:
+            if phase is not None:
+                phase["body"] += line + b"\n"
+            elif insec == b"keep":
+                keep += line + b"\n"
+            continue
+        line = markdown.visible
+        if re.match(br"^ {0,3}### Phase(?:[ \t]|$)", line):
+            phase = {"body": b"", "statuses": [], "unchecked": False}
+            phases.append(phase)
+        elif re.match(br"^ {0,3}### Phase(?:[0-9:]|-[0-9])", line):
+            malformed_heading = True
+            phase = None
+        elif re.match(br"^ {0,3}#{1,3}(?:[ \t]|$)", line):
+            phase = None
+        if phase is not None:
+            phase["body"] += raw_line + b"\n"
+            if unchecked:
+                phase["unchecked"] = True
+            for match in re.finditer(br"\*\*Status:\*\*[ \t]+(pending|in_progress|complete)(?![A-Za-z0-9_])|\[(pending|in_progress|complete)\]", line):
+                phase["statuses"].append(match.group(1) or match.group(2))
+            continue
         if line.startswith(b"## "):
-            close_phase()
             insec = b""
-        if line.startswith(b"## Goal"):
-            insec = b"keep"
-        if line.startswith(b"## Next Step"):
-            insec = b"keep"
-        if line.startswith(b"## Current Phase"):
+        if line.startswith((b"## Goal", b"## Next Step", b"## Current Phase")):
             insec = b"keep"
         if line.startswith(b"## Phases"):
             insec = b"phases"
@@ -703,53 +811,29 @@ def smart_plan_extract(data):
         if line.startswith(b"## Decisions Made"):
             insec = b"dec"
             continue
-        if title == b"" and line.startswith(b"# "):
+        if not title and line.startswith(b"# "):
             title = line
             continue
         if insec == b"keep":
             keep += line + b"\n"
-            continue
-        if insec == b"phases" and line.startswith(b"### Phase"):
-            close_phase()
-            state["inphase"] = True
-            total += 1
-            state["curbuf"] = line + b"\n"
-            continue
-        if insec == b"phases" and state["inphase"]:
-            state["curbuf"] += line + b"\n"
-            if b"**Status:** in_progress" in line or b"[in_progress]" in line:
-                state["curprog"] = True
-            if b"**Status:** complete" in line or b"[complete]" in line:
-                done_n += 1
-            continue
-        if insec == b"dec" and line.startswith(b"|"):
-            if dhdr == b"":
-                dhdr = line
-                continue
-            if dsep == b"":
-                dsep = line
-                continue
+        elif insec == b"dec" and line.startswith(b"|"):
             drows.append(line)
-            continue
-
-    close_phase()
-    if total == 0:
+    # Ambiguous structure retains the ordinary bounded view.
+    if markdown.fence or malformed_heading or not phases or any(len(p["statuses"]) != 1 for p in phases):
         return None
-    out = bytearray()
-    if title != b"":
-        out += title + b"\n"
-    out += keep
-    # awk prints a counter that was never incremented as the empty string.
-    out += ("phases: %s/%d complete\n" % (done_n if done_n else "", total)).encode("ascii")
-    if state["act"] != b"":
-        out += b"\n" + state["act"]
-    if dhdr != b"" and drows:
-        out += b"\n## Decisions Made (last 3)\n" + dhdr + b"\n"
-        if dsep != b"":
-            out += dsep + b"\n"
-        for row in drows[-3:]:
-            out += row + b"\n"
-    return bytes(out)
+    for phase in phases:
+        if phase["statuses"] == [b"complete"] and phase["unchecked"]:
+            phase["statuses"] = [b"in_progress"]
+    # Preserve the shell smart view's existing empty-zero display.
+    done = sum(p["statuses"] == [b"complete"] for p in phases)
+    active = next((p["body"] for p in phases if p["statuses"] == [b"in_progress"]), b"")
+    out = (title + b"\n" if title else b"") + keep
+    out += ("phases: %s/%d complete\n" % (done if done else "", len(phases))).encode("ascii")
+    if active:
+        out += b"\n" + active
+    if len(drows) > 2:
+        out += b"\n## Decisions Made (last 3)\n" + b"\n".join(drows[:2] + drows[2:][-3:]) + b"\n"
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -978,7 +1062,8 @@ class Injector(object):
             if context == "userprompt":
                 self.echo(
                     "[planning-with-files] Multiple plans are available. Set PLAN_ID=<slug> "
-                    "for this session; nothing injected."
+                    "for this session; nothing injected. Finished plans can be archived "
+                    "with set-active-plan --archive <slug>."
                 )
             raise Bail()
         if plan_id:
@@ -1077,7 +1162,8 @@ class Injector(object):
                     self.echo(
                         "[planning-with-files] Multiple plans are available while session "
                         "isolation is armed. Set PLAN_ID=<slug> for this session; nothing "
-                        "injected."
+                        "injected. Finished plans can be archived with set-active-plan "
+                        "--archive <slug>."
                     )
                 raise Bail()
 

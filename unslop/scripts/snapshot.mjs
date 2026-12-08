@@ -1,18 +1,52 @@
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const usage = "usage: node snapshot.mjs <url of the screen> <out.html> [pass label] [--dark | --light] [--width=1440] [--height=810]";
+const usage = "usage: node snapshot.mjs <url or local file> <out.html> [pass label] [--dark | --light] [--width 1440] [--height 810]";
 const args = process.argv.slice(2);
-const flag = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.split("=")[1];
-const [url, out, label] = args.filter((arg) => !arg.startsWith("--"));
-const width = flag("width") ?? "1440";
-const height = flag("height") ?? "810";
+const positionals = [];
+let width = 1440;
+let height = 810;
+const size = (name, value) => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n <= 0) {
+    console.error(`--${name} must be a whole number above 0, got "${value}"`);
+    process.exit(1);
+  }
+  return n;
+};
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i];
+  const match = /^--(width|height)(?:=(.*))?$/.exec(arg);
+  if (match) {
+    const value = match[2] ?? args[++i];
+    if (value === undefined || value.startsWith("--")) {
+      console.error(`--${match[1]} needs a value, like --${match[1]} 1440`);
+      process.exit(1);
+    }
+    if (match[1] === "width") width = size("width", value);
+    else height = size("height", value);
+  } else if (!arg.startsWith("--")) {
+    positionals.push(arg);
+  }
+}
+const [url, out, label] = positionals;
 const scheme = args.includes("--dark") ? "dark" : args.includes("--light") ? "light" : "no-preference";
 if (!url || !out) {
   console.error(usage);
   process.exit(1);
 }
+// A path on disk is a page too: a bare file path is not a URL, and
+// Playwright rejects it with a protocol error, so turn it into one.
+const onDisk = statSync(url, { throwIfNoEntry: false })?.isFile();
+// Anything else has to carry a scheme, or Playwright fails with a
+// protocol error that does not say the path was wrong.
+if (!onDisk && !/^[a-z][a-z\d+.-]*:/i.test(url)) {
+  console.error(`"${url}" is not a file on disk or a URL like https://example.com`);
+  process.exit(1);
+}
+const target = onDisk ? pathToFileURL(resolve(url)).href : url;
 
 async function browserKit() {
   for (const name of ["playwright", "playwright-core"]) {
@@ -32,10 +66,45 @@ const { chromium } = await browserKit();
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
 try {
   const page = await browser.newPage({ viewport: { width: Number(width), height: Number(height) }, colorScheme: scheme });
-  await page.goto(url, { waitUntil: "networkidle" });
+  await page.goto(target, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(600);
-  const html = await page.evaluate(async ([label, scheme]) => {
+  await page.evaluate(async () => {
+    const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+    const root = document.scrollingElement || document.documentElement;
+    let last = root.scrollHeight;
+    for (let step = 0; step < 30 && root.scrollTop < 20_000; step++) {
+      window.scrollBy(0, window.innerHeight);
+      await pause(150);
+      const grown = root.scrollHeight;
+      if (grown <= last && root.scrollTop + window.innerHeight >= grown) break;
+      last = grown;
+    }
+    window.scrollTo(0, 0);
+    const loaded = (image) =>
+      new Promise((done) => {
+        image.addEventListener("load", done, { once: true });
+        image.addEventListener("error", done, { once: true });
+      });
+    const pending = [...document.images].filter((image) => !image.complete);
+    await Promise.race([Promise.all(pending.map(loaded)), pause(5000)]);
+  });
+  // A file:// stylesheet can't be read from inside the page: Chromium
+  // blocks fetch() of file:// URLs, and reading sheet.cssRules throws a
+  // SecurityError for the opaque origin — so the snapshot pass below would
+  // end up with empty text and drop the <link> anyway. Read file:// sheets
+  // from disk here in Node and hand their text to the snapshot pass.
+  const fileStyles = {};
+  try {
+    const hrefs = await page.evaluate(() => [...document.styleSheets].map((sheet) => sheet.href).filter(Boolean));
+    for (const href of hrefs) {
+      if (!href.startsWith("file://")) continue;
+      try {
+        fileStyles[href] = readFileSync(fileURLToPath(href), "utf8");
+      } catch {}
+    }
+  } catch {}
+  const html = await page.evaluate(async ([label, scheme, fileStyles]) => {
     const LIMIT = 3_000_000;
     const absolute = (value, base = location.href) => {
       try {
@@ -78,6 +147,7 @@ try {
     };
 
     const css = [];
+    const unreadable = new Set();
     for (const sheet of document.styleSheets) {
       const owner = sheet.ownerNode;
       let text = "";
@@ -93,6 +163,13 @@ try {
           text = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
         } catch {}
       }
+      if (!text && sheet.href && fileStyles[sheet.href]) {
+        text = fileStyles[sheet.href];
+      }
+      // Nothing could be read for this sheet (e.g. a cross-origin sheet
+      // whose fetch is CORS-blocked and whose rules are unreadable): keep
+      // its <link> in the snapshot instead of silently dropping the styles.
+      if (!text && sheet.href) unreadable.add(sheet.href);
       const media = sheet.media && sheet.media.mediaText;
       css.push(media && media !== "all" ? `@media ${media} {\n${text}\n}` : text);
       css[css.length - 1] = await urls(css[css.length - 1], base);
@@ -105,7 +182,14 @@ try {
       const selected = images[index].currentSrc;
       if (selected) node.setAttribute("src", selected);
     });
-    copy.querySelectorAll("script, noscript, link[rel='stylesheet'], link[rel='preload'], link[rel='modulepreload'], style").forEach((node) => node.remove());
+    copy.querySelectorAll("script, noscript, link[rel='preload'], link[rel='modulepreload'], style").forEach((node) => node.remove());
+    // Drop inlined stylesheet links, but keep any sheet we couldn't read so
+    // the snapshot still references its styles instead of losing them.
+    copy.querySelectorAll("link[rel='stylesheet']").forEach((node) => {
+      const href = absolute(node.getAttribute("href"));
+      if (unreadable.has(href)) node.setAttribute("href", href);
+      else node.remove();
+    });
     copy.querySelectorAll("[srcset]").forEach((node) => node.removeAttribute("srcset"));
     copy.querySelectorAll("source").forEach((node) => node.remove());
     copy.querySelectorAll("[loading]").forEach((node) => node.removeAttribute("loading"));
@@ -139,7 +223,7 @@ try {
       copy.querySelector("head").prepend(meta);
     }
     return "<!doctype html>\n" + copy.outerHTML;
-  }, [label ?? "", scheme]);
+  }, [label ?? "", scheme, fileStyles]);
   mkdirSync(dirname(resolve(out)), { recursive: true });
   writeFileSync(resolve(out), html);
   await page.evaluate(() => window.scrollTo(0, 0));

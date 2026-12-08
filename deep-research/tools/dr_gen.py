@@ -38,7 +38,7 @@ def extract_sources(filepath: str) -> dict:
 
 def _github_anchor(text: str) -> str:
     """Generate a GitHub-compatible heading anchor.
-
+    
     Mirrors cmark-gfm + utf8proc: keep only Unicode letters (L), digits (N),
     spaces (Z), underscore (_), and hyphen (-). Drop all punctuation and symbols.
     """
@@ -688,7 +688,7 @@ def _infer_data_type(fact: dict) -> str:
 def generate_confidence_section(datapool_path: str, manifest_path: str,
                                 lang: str = 'zh') -> dict:
     """Generate the Confidence Assessment markdown section from data-pool + manifest.
-
+    
     Returns dict with 'passed' (bool), 'section' (str, markdown), 'issues' (list).
     """
     issues = []

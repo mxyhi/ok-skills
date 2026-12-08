@@ -6,17 +6,58 @@
 # Templates: default, analytics
 #
 # v3 modes (opt-in): -Autonomous / -Gated write a .mode marker next to the plan,
-# reset the .stop_blocks gate counter, clear any stale gate ledger, write a fresh
+# reset the .stop_blocks gate counter, clear stale gate markers, write a fresh
 # 16-hex nonce for delimiter framing, and auto-attest the plan. With NO v3 switch
 # and no .mode file, behavior is byte-equivalent to v2.43.0.
 
+# Initialize planning files for a new session: creates task_plan.md, findings.md
+# and progress.md. Use -Help / -h / -? to print usage without creating files.
+# Unknown dash-prefixed switches are refused.
+#
+# Plain param binding, with no [CmdletBinding()] and no comment-based help
+# block. Either one makes the host claim -? before this script runs, and a
+# native Windows PowerShell 5.1 -File call then exits 0 with no output at all
+# (#357). The usage text below replaces what Get-Help used to render.
 param(
+    [Alias('h', '?')]
+    [switch]$Help,
     [string]$ProjectName = "project",
     [string]$Template = "default",
     [switch]$PlanDir,
     [switch]$Autonomous,
     [switch]$Gated
 )
+
+function Show-InitSessionUsage {
+    @"
+Usage: .\init-session.ps1 [-Template TYPE] [project-name]
+       .\init-session.ps1 -PlanDir
+       .\init-session.ps1 -Autonomous
+       .\init-session.ps1 -Gated
+
+Options:
+  -Template TYPE   Use the default or analytics template.
+  -PlanDir         Create an isolated plan directory without a name.
+  -Autonomous      Enable autonomous mode and plan attestation.
+  -Gated           Enable autonomous mode with the completion gate.
+  -Help, -h, -?    Print this help and exit without changing files.
+"@
+}
+
+# Without [CmdletBinding()] the host no longer rejects unknown dash switches, so
+# refuse them here. The shell twin exits non-zero on the same input.
+$Unbound = @($MyInvocation.UnboundArguments)
+if ($Unbound.Count -gt 0) {
+    $Extra = $Unbound -join ' '
+    [Console]::Error.WriteLine("Unknown switch: $Extra")
+    [Console]::Error.WriteLine((Show-InitSessionUsage))
+    exit 1
+}
+
+if ($Help) {
+    Show-InitSessionUsage
+    exit 0
+}
 
 # Windows PowerShell 5.1 can silently relocate a -File invocation when the
 # inherited cwd contains wildcard characters such as [ or ]. Recover the
@@ -406,10 +447,14 @@ if ($UsePlanDir) {
 if ($Mode -ne "") {
     $PlanDirPwf = $TargetDir
 
-    # (a) reset gate block counter, drop stale gate ledger.
-    Set-Content -LiteralPath (Join-Path $PlanDirPwf ".stop_blocks") -Value "0" -Encoding ascii
-    $StaleLedger = Join-Path $PlanDirPwf ".gate_last_ledger"
-    if (Test-Path -LiteralPath $StaleLedger) { Remove-Item -LiteralPath $StaleLedger -Force }
+    # (a) reset the gate block counter and drop the prior run's markers.
+    Set-Content -LiteralPath (Join-Path $PlanDirPwf ".stop_blocks") -Value "0`n" -NoNewline -Encoding ascii
+    foreach ($Marker in @('.gate_last_complete', '.gate_last_progress', '.gate_last_ledger')) {
+        $StaleMarker = Get-Item -LiteralPath (Join-Path $PlanDirPwf $Marker) -Force -ErrorAction SilentlyContinue
+        if ($StaleMarker -and -not $StaleMarker.PSIsContainer) {
+            Remove-Item -LiteralPath $StaleMarker.FullName -Force
+        }
+    }
 
     # (b) fresh 16-hex nonce for delimiter framing.
     Set-Content -LiteralPath (Join-Path $PlanDirPwf ".nonce") -Value (Get-Nonce) -NoNewline -Encoding ascii

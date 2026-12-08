@@ -20,7 +20,7 @@
 ## 分类标准
 从以下五种专业类型中选择最匹配的：
 - 行业研究 — 对标券商行业深度报告 / IDC Market Forecast
-- 公司/产品研究 — 对标券商公司深度报告 / Gartner Vendor Assessment
+- 公司/产品研究 — 对标券商公司深度报告 / Gartner Vendor Assessment  
 - 技术专题研究 — 对标 IEEE 技术报告 / 技术白皮书
 - 趋势/市场前瞻 — 对标 Forrester Tech Tide / Gartner Hype Cycle
 - 指南/教程 — 对标 IEEE 方法模版 / 实操文档标准

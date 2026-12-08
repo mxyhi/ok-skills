@@ -6,17 +6,15 @@
 
 Kuratiertes Repository für AI Coding Agent Skills und `CLAUDE.md` / `AGENTS.md`-Playbooks für Codex, Claude Code, Cursor, OpenClaw, Trae und andere Tools, die mit `SKILL.md`-Workflows kompatibel sind.
 
-Dieses Repository bündelt aktuell **28 wiederverwendbare Skills**, alle als Top-Level-Skill-Verzeichnisse direkt in diesem Repository gepflegt. Klone es nach `~/.agents/skills/ok-skills`; die enthaltenen Verzeichnisse entsprechen bereits dem Layout, das `AGENTS.md`-gesteuerte Workflows erwarten, und [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) bietet ein auf Claude Code ausgerichtetes Agent-Playbook.
+Dieses Repository bündelt aktuell **26 wiederverwendbare Skills**, alle als Top-Level-Skill-Verzeichnisse direkt in diesem Repository gepflegt. Klone es nach `~/.agents/skills/ok-skills`; die enthaltenen Verzeichnisse entsprechen bereits dem Layout, das `AGENTS.md`-gesteuerte Workflows erwarten, und [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) bietet ein auf Claude Code ausgerichtetes Agent-Playbook.
 
 Wenn du nach **Codex skills**, **Claude Code skills**, **Cursor skills**, **OpenClaw skills**, wiederverwendbaren **CLAUDE.md / AGENTS.md**-Playbooks oder praxistauglichen **SKILL.md**-Beispielen suchst, ist dieses Repository bewusst auf Auffindbarkeit und sofortige Nutzbarkeit ausgelegt.
 
-**Häufige Einsatzfälle:** aktuelle Dokumentation nachschlagen, Browser-Automatisierung, Prompt Engineering, Planung komplexer Aufgaben, Frontend-Design sowie PDF / Word / PPTX / XLSX Authoring.
 
 ## Für wen dieses Repository gedacht ist
 
 - Du nutzt Codex, Claude Code, Cursor, OpenClaw, Trae oder einen anderen AI Coding Agent und möchtest wiederverwendbare Skills statt ad-hoc Prompts.
 - Du pflegst Workflows auf Basis von `CLAUDE.md` / `AGENTS.md` / `SKILL.md` und willst portable Anleitungen, die projektübergreifend funktionieren.
-- Du brauchst erprobte Skills für Dokumentationsrecherche, Browser-Automatisierung, Planung, Prompt Engineering, Frontend-Design, PDFs, Office-Dokumente, Foliensätze und Tabellen.
 
 ## Einstieg
 
@@ -70,54 +68,57 @@ Danach kannst du natürlich formulieren:
 
 ### Recherche und Dokumentation
 
+- [ax](ax/SKILL.md): curl für das AI-Zeitalter — URLs holen, Seitenstruktur entdecken, strukturierte Daten extrahieren ohne Wegwerf-Parser.
 - [find-docs](find-docs/SKILL.md): fokussierter Context7-CLI-Workflow für aktuelle Dokumentationssuche.
 - [exa-search](exa-search/SKILL.md): Web-, Code- und Unternehmensrecherche mit Exa-Suchwerkzeugen.
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): Untersucht ausgelieferte Anwendungen und Binärdateien, wenn der Quellcode ihr Verhalten nicht erklärt; nutzt REAs CLI/MCP, um Belege zu sammeln und Versionen zu vergleichen.
 - [get-api-docs](get-api-docs/SKILL.md): aktuelle Third-Party-API- und SDK-Dokumentation vor dem Coden abrufen.
 - [find-skills](find-skills/SKILL.md): vorhandene Skills finden, wenn ein Benutzer nach einer Fähigkeit fragt.
-- [ax](ax/SKILL.md): curl fuer die AI-Aera — Seiten holen, Struktur entdecken, strukturierte Daten extrahieren ohne Wegwerf-Parsing-Skripte.
 
 ### Planung und Prompting
 
 - [planning-with-files](planning-with-files/SKILL.md): persistente Markdown-Planung mit `task_plan.md`, `findings.md` und `progress.md`.
-- [product-decision-agent](product-decision-agent/SKILL.md): Chinesischsprachiger Product-Decision-Agent für Engpassdiagnose, Priorisierung, Wachstum, Kennzahlen, Betrieb und teamübergreifende Umsetzung.
-- [autoresearch](autoresearch/SKILL.md): autonome zielgerichtete Iteration mit expliziten Zielen, Metriken, Verifikationsschleifen und Keep/Discard-Gates.
+- [deep-research](deep-research/SKILL.md): professionelle Erstellung von Tiefenrecherche-Berichten mit paralleler Kapitelarbeit, aktuellen Daten, mehrsprachiger Ausgabe und integrierten Qualitätsprüfungen.
 - [diagnosing-bugs](diagnosing-bugs/SKILL.md): disziplinierte Diagnose-Schleife fuer schwierige Bugs und Performance-Regressionen.
-- [grilling](grilling/SKILL.md): wiederverwendbare Design-Tree Interview-Schleife fuer direkte Grill-Sessions.
+- [grilling](grilling/SKILL.md): wiederverwendbare One-question-at-a-time Interview-Schleife fuer direkte Grill-Sessions.
 - [teach](teach/SKILL.md): ein stateful Teaching-Workspace mit Mission, Ressourcen, Lessons und Learning Records fuehren.
 - [domain-modeling](domain-modeling/SKILL.md): build and sharpen project domain terminology, `GLOSSARY.md`, and ADRs.
-- [codebase-design](codebase-design/SKILL.md): shared deep-module vocabulary for seams, interfaces, leverage, locality, and testability.
-- [improve-codebase-architecture](improve-codebase-architecture/SKILL.md): Architektur-Deepening-Chancen finden, die Locality, Leverage, Testbarkeit und AI-Navigation verbessern.
-- [prototype](prototype/SKILL.md): Throwaway-Logik- oder UI-Prototypen bauen, um Designfragen schnell zu beantworten.
 - [karpathy-guidelines](karpathy-guidelines/SKILL.md): Coding-Verhaltensregeln gegen Overengineering, versteckte Annahmen und nicht verifizierbare Änderungen.
-- [ponytail](ponytail/SKILL.md): YAGNI anwenden, vorhandenen Code wiederverwenden und Standardbibliothek sowie native Plattformfunktionen bevorzugen; mit den Modi lite, full und ultra.
-- [migrate-to-shoehorn](migrate-to-shoehorn/SKILL.md): `as`-Type-Assertions in Tests nach `@total-typescript/shoehorn` migrieren.
+- [ponytail](ponytail/SKILL.md): Weniger Overengineering durch YAGNI, vorhandenen Code, Standardbibliotheken und native Plattformfunktionen.
 - [tdd](tdd/SKILL.md): test-first red-green-refactor fur Features, Bugfixes, Refactorings und Verhaltensaenderungen.
 
 ### Automatisierung und QA
 
 - [agent-browser](agent-browser/SKILL.md): Browser-Automatisierung für Navigation, Formulare, Screenshots und Scraping.
+- [security-audit](security-audit/SKILL.md): Sicherheitskontrollen im Quellcode prüfen, Belege anführen und strukturierte Befunde validieren.
+- [agent-desktop](agent-desktop/SKILL.md): Desktop-Anwendungen über den nativen Barrierefreiheitsbaum mit der CLI `agent-desktop` bedienen.
+- [agent-desktop-macos](agent-desktop-macos/SKILL.md): Zugriffsrechte für Bedienungshilfen prüfen und Menüs sowie Dialoge unter macOS bedienen.
+- [agent-desktop-windows](agent-desktop-windows/SKILL.md): Windows UI Automation nutzen und Probleme mit interaktiven Sitzungen und erhöhten Rechten untersuchen.
+- [agent-desktop-linux](agent-desktop-linux/SKILL.md): Den AT-SPI-Baum lesen und Eingabe sowie Bildschirmaufnahme unter X11 und Wayland prüfen.
+- [agent-desktop-ffi](agent-desktop-ffi/SKILL.md): Den Desktop-Adapter über seine C-ABI aus anderen Programmiersprachen aufrufen.
+- [jev-desktop](jev-desktop/SKILL.md): Desktop-Aufgaben anhand eines natürlichsprachlichen Ziels ausführen. Benötigt `scripts/jev/` aus dem Upstream-Repository und `TYPESAFE_API_KEY`.
 - [kimi-webbridge](kimi-webbridge/SKILL.md): Steuert den echten Browser des Nutzers über einen lokalen Daemon für Navigation, Formulare, Screenshots, Seitenlesen und angemeldete Sessions.
-- [browser-trace](browser-trace/SKILL.md): CDP-Traces, Screenshots und DOM-Dumps für Browser-Automation-Runs erfassen und pro Seite aufteilen.
-- [opencli](opencli/opencli-usage/SKILL.md): Websites mit wiederverwendeter Browser-Session, Public APIs und KI-generierten Adaptern als CLI nutzen.
 
 ### Frontend und Design
 
-- [ai-elements](ai-elements/SKILL.md): AI-Chat-UI-Komponenten für die Bibliothek `ai-elements` erstellen.
-- [huashu-design](huashu-design/SKILL.md): Hochwertige HTML-Prototypen, interaktive Demos, Foliendecks, Motion Design, Designvarianten, Videoexports und Designkritiken erstellen.
-- [imagegen-frontend-web](imagegen-frontend-web/SKILL.md): Premium-Frontend-Referenzbilder erzeugen, ein horizontales Bild pro Section.
 - [better-icons](better-icons/SKILL.md): SVG-Icons aus mehr als 200 Iconify-Bibliotheken per CLI oder MCP suchen, durchsuchen und abrufen.
-
-### Utilities und Content-Erstellung
-
-- [huashu-design](huashu-design/SKILL.md): HTML-Decks, editierbare PPTX-Exporte, MP4/GIF-Motion Pieces und vertonte Designvideos erstellen.
+- [unslop](unslop/SKILL.md): KI-generierte Oberflächen prüfen und verfeinern, mit produktspezifischer Designrichtung, visuellen Referenzen, Webseiten-Snapshots und optionalen Videos des Gestaltungsprozesses.
 
 ## Vendorte Skill-Pakete
 
-[`planning-with-files/`](planning-with-files/) verwendet [`OthmanAdi/planning-with-files/.codex/skills/planning-with-files`](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files) als Upstream-Basis. Dieses Repository nutzt dieses Upstream-Verzeichnis als kanonische Basis für den lokalen Skill. Lokale Unterschiede sind auf `skills-ref`-kompatibles `SKILL.md`-Frontmatter und install-location-unabhaengige relative Skriptpfade in der Dokumentation beschraenkt.
+[`planning-with-files/`](planning-with-files/) verwendet [`OthmanAdi/planning-with-files/.codex/skills/planning-with-files`](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files) als Upstream-Basis. Dieses Repository nutzt dieses Upstream-Verzeichnis als kanonische Basis für den lokalen Skill. Der einzige lokale Unterschied sind install-location-unabhaengige relative Skriptpfade in der Dokumentation.
+
+[`ponytail/`](ponytail/) stammt aus [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail), Stand `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846`, unter Beibehaltung der MIT-Lizenz. Enthalten ist nur der eigenständige Hauptskill, unverändert.
+
+[`unslop/`](unslop/) übernimmt [heydamir/unslop](https://github.com/heydamir/unslop/tree/main/skills/unslop) von [Damir Sokolovsky](https://x.com/heydamir) unverändert auf Stand `620163eedb3529d9cd23a3994ed8d287d06f760d`; die ursprüngliche [CC-BY-4.0-Lizenz](unslop/LICENSE) ist enthalten.
+
+[`security-audit/`](security-audit/) enthält eine angepasste Anleitung zur Quellcodeprüfung, ein angepasstes Berichtsschema und den Prüfer für das Abdeckungsprotokoll von Cloudflare. [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
+
+Diese sechs Skills stammen aus [vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills) und enthalten jeweils die Upstream-Lizenz [Apache-2.0](agent-desktop/LICENSE).
 
 ## Häufige Voraussetzungen
 
+- Der `ax`-Skill benötigt die `ax`-CLI (`curl -fsSL https://ax.yusuke.run/install | sh`).
 - Einige Skills setzen voraus, dass `gh` installiert und authentifiziert ist.
 - Browser-orientierte Skills können eine Chrome/CDP-fähige Umgebung erfordern.
 - Skills für Dokumentationsrecherche können von externen CLIs oder MCP-Tools abhängen; Details stehen jeweils in `SKILL.md`.
@@ -130,35 +131,31 @@ Danach kannst du natürlich formulieren:
 
 | Skill                                                               | Beschreibung                                                                                                                                                                                                       | Source URL                                                                                                                     |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [ax](ax/SKILL.md)                                                   | curl für das AI-Zeitalter: URLs holen, Seitenstruktur entdecken, strukturierte Daten extrahieren ohne Wegwerf-Parser.                                                               | [yusukebe/ax](https://github.com/yusukebe/ax/tree/main/skills/ax)                                                              |
 | [agent-browser](agent-browser/SKILL.md)                             | Browser-Automatisierungs-CLI für AI Agents: Navigation, Formularausfüllung, Screenshots, Extraktion und Web-Tests.                                                                                                 | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-browser)                       |
-| [ai-elements](ai-elements/SKILL.md)                                 | Neue AI-Chat-Oberflächenkomponenten für die ai-elements-Bibliothek mit komponierbaren Mustern und shadcn/ui-Konventionen erstellen.                                                                                | [vercel/ai-elements](https://github.com/vercel/ai-elements/tree/main/skills/ai-elements)                                       |
-| [autoresearch](autoresearch/SKILL.md)                               | Autonome zielgerichtete Iterations-Engine für Modify-, Verify-, Keep/Discard- und Repeat-Workflows.                                                                                     | [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch/tree/master/.agents/skills/autoresearch)                  |
-| [ax](ax/SKILL.md)                                                   | curl fuer die AI-Aera: URLs holen, Seitenstruktur entdecken, strukturierte Daten aus HTML extrahieren — ohne Wegwerf-Parsing-Skripte.                                       | [yusukebe/ax](https://github.com/yusukebe/ax/tree/main/skills/ax)                                                             |
-
+| [security-audit](security-audit/SKILL.md) | Sicherheitskontrollen im Quellcode prüfen, Belege anführen und strukturierte Befunde validieren. | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) |
+| [agent-desktop](agent-desktop/SKILL.md) | Desktop-Anwendungen über den nativen Barrierefreiheitsbaum mit der CLI `agent-desktop` bedienen. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop) |
+| [agent-desktop-macos](agent-desktop-macos/SKILL.md) | Zugriffsrechte für Bedienungshilfen prüfen und Menüs sowie Dialoge unter macOS bedienen. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-macos) |
+| [agent-desktop-windows](agent-desktop-windows/SKILL.md) | Windows UI Automation nutzen und Probleme mit interaktiven Sitzungen und erhöhten Rechten untersuchen. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-windows) |
+| [agent-desktop-linux](agent-desktop-linux/SKILL.md) | Den AT-SPI-Baum lesen und Eingabe sowie Bildschirmaufnahme unter X11 und Wayland prüfen. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-linux) |
+| [agent-desktop-ffi](agent-desktop-ffi/SKILL.md) | Den Desktop-Adapter über seine C-ABI aus anderen Programmiersprachen aufrufen. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-ffi) |
+| [jev-desktop](jev-desktop/SKILL.md) | Desktop-Aufgaben anhand eines natürlichsprachlichen Ziels ausführen. Benötigt `scripts/jev/` aus dem Upstream-Repository und `TYPESAFE_API_KEY`. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/jev-desktop) |
+| [deep-research](deep-research/SKILL.md)                             | Professionelle Erstellung von Tiefenrecherche-Berichten mit paralleler Kapitelarbeit, aktuellen Daten, mehrsprachiger Ausgabe und integrierten Qualitätsprüfungen.                    | [hoolulu/deep-research](https://github.com/hoolulu/deep-research)                                                               |
 | [better-icons](better-icons/SKILL.md)                               | Durchsuche über 200 Iconify-Bibliotheken und hole SVG-Icons per CLI oder MCP-Tools.                                                                                                                                | [better-auth/better-icons](https://github.com/better-auth/better-icons/tree/main/skills)                                       |
+| [unslop](unslop/SKILL.md) | KI-generierte Oberflächen prüfen und verfeinern, mit produktspezifischer Designrichtung, visuellen Referenzen, Webseiten-Snapshots und optionalen Videos des Gestaltungsprozesses. | [heydamir/unslop](https://github.com/heydamir/unslop/tree/main/skills/unslop) |
 | [kimi-webbridge](kimi-webbridge/SKILL.md)                           | Steuert den echten Browser des Nutzers über einen lokalen Daemon für Navigation, Formulare, Screenshots, Seitenlesen und angemeldete Sessions.                                                                       | [install.sh](https://cdn.kimi.com/webbridge/install.sh)                                                             |
-| [browser-trace](browser-trace/SKILL.md)                             | CDP-Traces, Screenshots und DOM-Dumps für Browser-Automation-Debugging erfassen.                                                                                     | [browserbase/skills](https://github.com/browserbase/skills/tree/main/skills/browser-trace)                                     |
 | [diagnosing-bugs](diagnosing-bugs/SKILL.md)                                   | Disziplinierte Diagnose-Schleife fuer schwierige Bugs und Performance-Regressionen.                                                                 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs)                                |
-| [deep-research](deep-research/SKILL.md)                                       | Professionelle Deep-Research-Berichte mit paralleler Multi-Agenten-Erstellung, aktuellen Daten, Mehrsprachigkeit und integrierten Qualitätsprüfungen. | [hoolulu/deep-research](https://github.com/hoolulu/deep-research/tree/main)                                                        |
 | [find-docs](find-docs/SKILL.md)                                     | Die Context7 CLI für aktuelle Dokumentation, API-Referenzen und Codebeispiele verwenden.                                                                                                                          | [upstash/context7](https://github.com/upstash/context7/tree/master/skills/find-docs)                                           |
 | [exa-search](exa-search/SKILL.md)                                   | Exa für Web-, Code- und Unternehmensrecherche verwenden.                                                                                                                                                           | Custom                                                                                                                         |
 | [reverse-engineer-anything](reverse-engineer-anything/SKILL.md) | Untersucht ausgelieferte Anwendungen und Binärdateien, wenn der Quellcode ihr Verhalten nicht erklärt; nutzt REAs CLI/MCP, um Belege zu sammeln und Versionen zu vergleichen. | [morluto/rea](https://github.com/morluto/rea/tree/main/.agents/skills/reverse-engineer-anything) |
 | [find-skills](find-skills/SKILL.md)                                 | Vorhandene Skills entdecken, wenn Benutzer spezialisierte Fähigkeiten benötigen.                                                                                                                                   | [vercel-labs/skills](https://github.com/vercel-labs/skills/tree/main/skills/find-skills)                                       |
-| [huashu-design](huashu-design/SKILL.md)                           | Hochwertige HTML-Prototypen, interaktive Demos, Foliendecks, Motion Design, Designvarianten, Videoexports und Designkritiken erstellen.                                                       | [alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)                                                       |
-| [imagegen-frontend-web](imagegen-frontend-web/SKILL.md) | Premium-Frontend-Referenzbilder erzeugen, ein horizontales Bild pro Section. | [Leonxlnx/imagegen-skills](https://github.com/Leonxlnx/imagegen-skills/tree/main/skills/imagegen-frontend-web) |
 | [get-api-docs](get-api-docs/SKILL.md)                               | Aktuelle Dokumentation zu APIs oder SDKs von Drittanbietern abrufen, bevor Code geschrieben wird.                                                                                                                  | [andrewyng/context-hub](https://github.com/andrewyng/context-hub/tree/main/cli/skills/get-api-docs)                            |
-| [grilling](grilling/SKILL.md)                               | Wiederverwendbare Design-Tree Interview-Schleife fuer direkte Grill-Sessions.                                         | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)                                |
+| [grilling](grilling/SKILL.md)                               | Wiederverwendbare One-question-at-a-time Interview-Schleife fuer direkte Grill-Sessions.                              | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)                                |
 | [teach](teach/SKILL.md) | Vermittelt Skills oder Konzepte in einem stateful Workspace mit Mission, Ressourcen, Lessons und Learning Records. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/teach) |
 | [domain-modeling](domain-modeling/SKILL.md)                   | Build and sharpen project domain terminology, `GLOSSARY.md`, and ADRs.                                                                                         | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)                          |
-| [codebase-design](codebase-design/SKILL.md)                   | Shared deep-module vocabulary for seams, interfaces, leverage, locality, and testability.                                                                                         | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)                          |
-| [improve-codebase-architecture](improve-codebase-architecture/SKILL.md) | Architektur-Deepening-Chancen finden, die Locality, Leverage, Testbarkeit und AI-Navigation verbessern.                                                                                                           | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture)                              |
-| [prototype](prototype/SKILL.md) | Baut Throwaway-Logik- oder UI-Prototypen, um Designfragen schnell zu beantworten. | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype) |
 | [karpathy-guidelines](karpathy-guidelines/SKILL.md)                 | Coding-Verhaltensregeln gegen Overengineering, versteckte Annahmen und nicht verifizierbare Änderungen.                                                                                                           | [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills/tree/main/skills/karpathy-guidelines)               |
-| [ponytail](ponytail/SKILL.md) | YAGNI anwenden, vorhandenen Code wiederverwenden und Standardbibliothek sowie native Plattformfunktionen bevorzugen; mit den Modi lite, full und ultra. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
-| [migrate-to-shoehorn](migrate-to-shoehorn/SKILL.md)                 | Testdateien von `as`-Type-Assertions zu `@total-typescript/shoehorn` migrieren.                                                                                                                                   | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/misc/migrate-to-shoehorn)                                        |
-| [opencli](opencli/opencli-usage/SKILL.md)                                         | Websites mit wiederverwendeter Browser-Session, Public APIs und KI-generierten Adaptern in CLI-Befehle verwandeln.                                                                                                 | [jackwener/opencli](https://github.com/jackwener/opencli/tree/main/skills)                                                                      |
+| [ponytail](ponytail/SKILL.md) | Weniger Overengineering durch YAGNI, vorhandenen Code, Standardbibliotheken und native Plattformfunktionen. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | Dateibasierte Planung für komplexe Aufgaben mit `task_plan.md`, `findings.md` und `progress.md`.                                                                                                                   | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
-| [product-decision-agent](product-decision-agent/SKILL.md)           | Chinesischsprachiger Product-Decision-Agent für Engpassdiagnose, Priorisierung, Wachstum, Kennzahlen, Betrieb und teamübergreifende Umsetzung.                                                                 | [atdy/maoxuan-product-agent](https://github.com/atdy/maoxuan-product-agent/tree/main/product-decision-agent)                      |
 | [tdd](tdd/SKILL.md)                                                 | Vor Features, Bugfixes, Refactorings oder Verhaltensaenderungen verwenden; bevorzugt Integrationstests ueber public interfaces.                                                                                    | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
 ## Mitwirken
 
