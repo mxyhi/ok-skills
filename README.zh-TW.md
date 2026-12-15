@@ -6,7 +6,7 @@
 
 這是一個面向 Codex、Claude Code、Cursor、OpenClaw、Trae 以及其他相容 `SKILL.md` / `CLAUDE.md` / `AGENTS.md` 工作流工具的 AI coding agent skills 倉庫。
 
-目前倉庫共收錄 **26 個可重用技能**，全部作為頂層技能目錄由本倉直接維護。將它 clone 到 `~/.agents/skills/ok-skills` 即可，倉庫內部目錄已符合 `AGENTS.md` 所需的 skills 佈局，[`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) 則提供面向 Claude Code 的 agent playbook。
+目前倉庫共收錄 **20 個可重用技能**，全部作為頂層技能目錄由本倉直接維護。將它 clone 到 `~/.agents/skills/ok-skills` 即可，倉庫內部目錄已符合 `AGENTS.md` 所需的 skills 佈局，[`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) 則提供面向 Claude Code 的 agent playbook。
 
 如果你正在找 **Codex skills**、**Claude Code skills**、**Cursor skills**、**OpenClaw skills**、可重用的 **CLAUDE.md / AGENTS.md** 範本，或一套能直接落地的 **SKILL.md** 範例倉庫，這個專案就是為了搜尋可發現性與開箱即用而整理的。
 
@@ -91,12 +91,6 @@ Claude Code 或 Codex 的全域指令可以從 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 
 - [agent-browser](agent-browser/SKILL.md)：瀏覽器導覽、表單、截圖、抓取與網頁測試。
 - [security-audit](security-audit/SKILL.md)：審查原始碼中的安全控制，引用證據並驗證結構化報告。
-- [agent-desktop](agent-desktop/SKILL.md)：使用 `agent-desktop` CLI 讀取系統無障礙樹並操作桌面應用程式。
-- [agent-desktop-macos](agent-desktop-macos/SKILL.md)：檢查 macOS 輔助使用權限，操作選單、對話框和彈出視窗。
-- [agent-desktop-windows](agent-desktop-windows/SKILL.md)：透過 Windows UI Automation 操作桌面，排查互動工作階段及視窗權限問題。
-- [agent-desktop-linux](agent-desktop-linux/SKILL.md)：讀取 AT-SPI 無障礙樹，檢查 X11 與 Wayland 的輸入及螢幕擷取支援。
-- [agent-desktop-ffi](agent-desktop-ffi/SKILL.md)：透過 C ABI 在其他程式語言中呼叫桌面自動化功能。
-- [jev-desktop](jev-desktop/SKILL.md)：依自然語言目標執行桌面任務，需要上游儲存庫的 `scripts/jev/` 與 `TYPESAFE_API_KEY`。
 - [kimi-webbridge](kimi-webbridge/SKILL.md)：透過本機守護行程控制使用者的真實瀏覽器，用於導覽、表單填寫、截圖、頁面讀取和登入狀態工作階段。
 
 ### 前端與設計
@@ -114,7 +108,6 @@ Claude Code 或 Codex 的全域指令可以從 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 
 [`security-audit/`](security-audit/)改編自 Cloudflare 的原始碼審查指南與報告格式，並收錄涵蓋範圍紀錄驗證器。 [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
 
-這 6 個技能來自[vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills)，每個技能都附有上游的[Apache-2.0](agent-desktop/LICENSE)。
 
 ## 常見前置條件
 
@@ -133,12 +126,6 @@ Claude Code 或 Codex 的全域指令可以從 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 | [ax](ax/SKILL.md)                                                   | AI 時代的 curl：抓取 URL、發現頁面結構、提取結構化資料，取代臨時解析腳本。                                                                                                        | [yusukebe/ax](https://github.com/yusukebe/ax/tree/main/skills/ax)                                                              |
 | [agent-browser](agent-browser/SKILL.md)                             | 面向 AI agents 的瀏覽器自動化：導覽、表單、截圖、資料擷取與網頁測試。                                                                          | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-browser)                       |
 | [security-audit](security-audit/SKILL.md) | 審查原始碼中的安全控制，引用證據並驗證結構化報告。 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) |
-| [agent-desktop](agent-desktop/SKILL.md) | 使用 `agent-desktop` CLI 讀取系統無障礙樹並操作桌面應用程式。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop) |
-| [agent-desktop-macos](agent-desktop-macos/SKILL.md) | 檢查 macOS 輔助使用權限，操作選單、對話框和彈出視窗。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-macos) |
-| [agent-desktop-windows](agent-desktop-windows/SKILL.md) | 透過 Windows UI Automation 操作桌面，排查互動工作階段及視窗權限問題。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-windows) |
-| [agent-desktop-linux](agent-desktop-linux/SKILL.md) | 讀取 AT-SPI 無障礙樹，檢查 X11 與 Wayland 的輸入及螢幕擷取支援。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-linux) |
-| [agent-desktop-ffi](agent-desktop-ffi/SKILL.md) | 透過 C ABI 在其他程式語言中呼叫桌面自動化功能。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-ffi) |
-| [jev-desktop](jev-desktop/SKILL.md) | 依自然語言目標執行桌面任務，需要上游儲存庫的 `scripts/jev/` 與 `TYPESAFE_API_KEY`。 | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/jev-desktop) |
 | [deep-research](deep-research/SKILL.md)                             | 生成專業深度調研報告，支援並行章節撰寫、最新資料定向、多語言輸出和內建品質檢查。                                                            | [hoolulu/deep-research](https://github.com/hoolulu/deep-research)                                                               |
 | [better-icons](better-icons/SKILL.md)                               | 透過 CLI 或 MCP 工具搜尋 200+ Iconify 圖示庫並取得 SVG 圖示。                                                                                  | [better-auth/better-icons](https://github.com/better-auth/better-icons/tree/main/skills)                                       |
 | [unslop](unslop/SKILL.md) | 檢視並改善 AI 生成介面，依產品特性確立設計方向，提供視覺參考、網頁快照與可選的改造過程影片。 | [heydamir/unslop](https://github.com/heydamir/unslop/tree/main/skills/unslop) |

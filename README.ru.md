@@ -6,7 +6,7 @@
 
 Кураторская коллекция AI coding agent skills и playbook-файлов `CLAUDE.md` / `AGENTS.md` для Codex, Claude Code, Cursor, OpenClaw, Trae и других инструментов, совместимых с `SKILL.md`.
 
-Сейчас в этом репозитории собрано **26 переиспользуемых skills**, все они поддерживаются прямо здесь как каталоги skills верхнего уровня. Достаточно клонировать репозиторий в `~/.agents/skills/ok-skills`; внутренняя структура уже соответствует layout, который ожидают workflows на базе `AGENTS.md`, а [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) содержит agent playbook для Claude Code.
+Сейчас в этом репозитории собрано **20 переиспользуемых skills**, все они поддерживаются прямо здесь как каталоги skills верхнего уровня. Достаточно клонировать репозиторий в `~/.agents/skills/ok-skills`; внутренняя структура уже соответствует layout, который ожидают workflows на базе `AGENTS.md`, а [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.md) содержит agent playbook для Claude Code.
 
 Если вы ищете **Codex skills**, **Claude Code skills**, **Cursor skills**, **OpenClaw skills**, переиспользуемые playbook-файлы **CLAUDE.md / AGENTS.md** или практичные примеры **SKILL.md**, этот репозиторий специально оформлен так, чтобы его было легко найти и сразу использовать.
 
@@ -91,12 +91,6 @@ git clone https://github.com/mxyhi/ok-skills.git ok-skills
 
 - [agent-browser](agent-browser/SKILL.md): browser automation для навигации, форм, скриншотов и scraping.
 - [security-audit](security-audit/SKILL.md): Проверка механизмов защиты в коде, привязка выводов к исходникам и валидация структурированных отчётов.
-- [agent-desktop](agent-desktop/SKILL.md): Управление приложениями через системное дерево доступности с помощью CLI `agent-desktop`.
-- [agent-desktop-macos](agent-desktop-macos/SKILL.md): Проверка разрешений универсального доступа и работа с меню, диалогами и всплывающими панелями в macOS.
-- [agent-desktop-windows](agent-desktop-windows/SKILL.md): Работа с Windows UI Automation и диагностика проблем с интерактивными сеансами и правами доступа к окнам.
-- [agent-desktop-linux](agent-desktop-linux/SKILL.md): Чтение дерева AT-SPI и проверка поддержки ввода и снимков экрана в X11 и Wayland.
-- [agent-desktop-ffi](agent-desktop-ffi/SKILL.md): Вызов адаптера рабочего стола из других языков через C ABI.
-- [jev-desktop](jev-desktop/SKILL.md): Выполнение задач на рабочем столе по цели на естественном языке. Нужны `scripts/jev/` из исходного репозитория и `TYPESAFE_API_KEY`.
 - [kimi-webbridge](kimi-webbridge/SKILL.md): Управляет реальным браузером пользователя через локальный daemon для навигации, форм, скриншотов, чтения страниц и авторизованных сессий.
 
 ### Frontend & Design
@@ -114,7 +108,6 @@ git clone https://github.com/mxyhi/ok-skills.git ok-skills
 
 [`security-audit/`](security-audit/) адаптирует руководство Cloudflare по проверке кода и схему отчёта и включает валидатор журнала охвата. [Cloudflare @ c1c8a8c](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) · [MIT](security-audit/LICENSE)
 
-Эти шесть навыков взяты из [vercel-labs/agent-desktop@6956fe0](https://github.com/vercel-labs/agent-desktop/tree/6956fe0716d9f34741482e9eb7a355c1c7d5b37f/skills). В каждый включена исходная лицензия [Apache-2.0](agent-desktop/LICENSE).
 
 ## Общие предварительные требования
 
@@ -134,12 +127,6 @@ git clone https://github.com/mxyhi/ok-skills.git ok-skills
 | [ax](ax/SKILL.md)                                                   | curl эры AI: fetch URL, обнаружение структуры страницы и извлечение структурированных данных без одноразовых парсеров.                                                              | [yusukebe/ax](https://github.com/yusukebe/ax/tree/main/skills/ax)                                                              |
 | [agent-browser](agent-browser/SKILL.md)                             | Browser automation CLI for AI agents: navigation, form filling, screenshots, extraction, and web testing.                                                                                    | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-browser)                       |
 | [security-audit](security-audit/SKILL.md) | Проверка механизмов защиты в коде, привязка выводов к исходникам и валидация структурированных отчётов. | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill/tree/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8/skills/security-audit) |
-| [agent-desktop](agent-desktop/SKILL.md) | Управление приложениями через системное дерево доступности с помощью CLI `agent-desktop`. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop) |
-| [agent-desktop-macos](agent-desktop-macos/SKILL.md) | Проверка разрешений универсального доступа и работа с меню, диалогами и всплывающими панелями в macOS. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-macos) |
-| [agent-desktop-windows](agent-desktop-windows/SKILL.md) | Работа с Windows UI Automation и диагностика проблем с интерактивными сеансами и правами доступа к окнам. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-windows) |
-| [agent-desktop-linux](agent-desktop-linux/SKILL.md) | Чтение дерева AT-SPI и проверка поддержки ввода и снимков экрана в X11 и Wayland. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-linux) |
-| [agent-desktop-ffi](agent-desktop-ffi/SKILL.md) | Вызов адаптера рабочего стола из других языков через C ABI. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/agent-desktop-ffi) |
-| [jev-desktop](jev-desktop/SKILL.md) | Выполнение задач на рабочем столе по цели на естественном языке. Нужны `scripts/jev/` из исходного репозитория и `TYPESAFE_API_KEY`. | [vercel-labs/agent-desktop](https://github.com/vercel-labs/agent-desktop/tree/main/skills/jev-desktop) |
 | [deep-research](deep-research/SKILL.md)                             | Профессиональная генерация глубоких исследовательских отчётов с параллельным написанием глав, новейшими данными, многоязычным выводом и встроенными проверками качества.                  | [hoolulu/deep-research](https://github.com/hoolulu/deep-research)                                                               |
 | [better-icons](better-icons/SKILL.md)                               | Search 200+ Iconify libraries and retrieve SVG icons via CLI or MCP tools.                                                                                                                   | [better-auth/better-icons](https://github.com/better-auth/better-icons/tree/main/skills)                                       |
 | [unslop](unslop/SKILL.md) | Анализ и улучшение интерфейсов, созданных ИИ: дизайн с учётом продукта, визуальные примеры, снимки веб-страниц и необязательные видео процесса. | [heydamir/unslop](https://github.com/heydamir/unslop/tree/main/skills/unslop) |
