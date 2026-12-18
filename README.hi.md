@@ -74,6 +74,7 @@ Claude Code या Codex की global instructions के लिए [`CLAUDE_AG
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): जब source code किसी जारी किए गए ऐप या बाइनरी के व्यवहार को स्पष्ट न करे, तब REA CLI/MCP से प्रमाण जुटाएँ और versions की तुलना करें.
 - [get-api-docs](get-api-docs/SKILL.md): coding शुरू करने से पहले current third-party API और SDK documentation fetch करें।
 - [find-skills](find-skills/SKILL.md): जब user किसी capability की मांग करे, तब existing skills खोजें।
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): बिना प्रमाणीकरण वाले read-only Remote MCP से 8 भाषाओं में साक्ष्य-आधारित चिकित्सा गाइड, रेड-फ्लैग स्क्रीनिंग और WHO एशिया-प्रशांत क्लिनिकल सूत्र देखें (गैर-नैदानिक; PHI न भेजें)।
 
 ### Planning & Prompting
 
@@ -144,6 +145,7 @@ Claude Code या Codex की global instructions के लिए [`CLAUDE_AG
 | [ponytail](ponytail/SKILL.md) | YAGNI, मौजूदा code, standard library और native platform features से overengineering घटाएं। | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | `task_plan.md`, `findings.md`, और `progress.md` का उपयोग करके complex tasks के लिए file-based planning.                                                                                      | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | किसी भी feature, bugfix, refactor, या behavior change से पहले उपयोग करें; public interface integration-style tests को प्राथमिकता देता है।                                                   | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | बिना प्रमाणीकरण वाले read-only Remote MCP द्वारा बहुभाषी चिकित्सा गाइड व क्लिनिकल सूत्र संदर्भ (गैर-नैदानिक; PHI न भेजें)। | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Contributing
 
 नई skills या existing skills में improvements के लिए contributions का स्वागत है।

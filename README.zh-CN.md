@@ -88,6 +88,7 @@ Claude Code 或 Codex 的全局指令可以从 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md)： 当源码无法说明已发布应用或二进制的行为时，使用 REA 的 CLI/MCP 收集证据并比较版本。
 - [get-api-docs](get-api-docs/SKILL.md)：写第三方 API / SDK 代码前先拉当前文档。
 - [find-skills](find-skills/SKILL.md)：当用户提出能力诉求时，先查有没有现成 skill 可用。
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)：通过免鉴权只读 Remote MCP 检索 8 种实时语言的循证医学指南、急症红旗筛查及 WHO 亚太临床公式参考（仅作信息参考，避免发送 PHI）。
 
 ### 规划与提示工程
 
@@ -159,6 +160,7 @@ Claude Code 或 Codex 的全局指令可以从 [`CLAUDE_AGENTS.md`](CLAUDE_AGENT
 | [ponytail](ponytail/SKILL.md) | 以 YAGNI、复用现有代码、标准库和平台原生能力减少过度设计。 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | 用 `task_plan.md`、`findings.md`、`progress.md` 管理复杂任务。                                                                                 | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | 功能、修复、重构或行为变更前使用；优先通过 public interface 做 integration-style 测试。                                                        | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | 通过免鉴权只读 Remote MCP 获取循证医学指南、急症筛查与 WHO 亚太临床公式参考（非诊断用途，避免发送 PHI）。 | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## 贡献
 
 欢迎为现有技能改进或新增技能。

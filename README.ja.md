@@ -74,6 +74,7 @@ Claude Code または Codex のグローバル指示は [`CLAUDE_AGENTS.md`](CLA
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): ソースコードだけでは動作が分からない配布済みアプリやバイナリを調査し、REA の CLI/MCP で根拠を集めてバージョンを比較する。
 - [get-api-docs](get-api-docs/SKILL.md): コーディング前に外部 API / SDK の最新ドキュメントを取得
 - [find-skills](find-skills/SKILL.md): ユーザーが欲しい機能に対して既存 skill を探す
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): 認証不要の読み取り専用 Remote MCP 経由で8言語のエビデンス医療ガイド・緊急兆候スクリーニング・WHOアジア太平洋臨床式を参照（非診断・PHI送信不可）。
 
 ### Planning & Prompting
 
@@ -144,6 +145,7 @@ Claude Code または Codex のグローバル指示は [`CLAUDE_AGENTS.md`](CLA
 | [ponytail](ponytail/SKILL.md) | YAGNI、既存コードの再利用、標準ライブラリ、プラットフォーム標準機能で過剰設計を減らす。 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | `task_plan.md`、`findings.md`、`progress.md` を使って複雑なタスクをファイルベースで計画する。                                                                                                 | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | 機能、バグ修正、リファクタリング、振る舞い変更の前に使う。public interface 経由の integration-style test を優先する。                                                                        | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | 認証不要・読み取り専用 Remote MCP による多言語医療ガイドと臨床計算式リファレンス（非診断・PHI送信不可）。 | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Contributing
 
 新しい skills の追加や、既存 skills の改善に対する contribution を歓迎します。

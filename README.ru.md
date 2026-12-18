@@ -74,6 +74,7 @@ git clone https://github.com/mxyhi/ok-skills.git ok-skills
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): Исследует выпущенные приложения и бинарные файлы, поведение которых не объясняется исходным кодом; использует CLI/MCP REA для сбора доказательств и сравнения версий.
 - [get-api-docs](get-api-docs/SKILL.md): получение актуальной документации сторонних API и SDK перед написанием кода.
 - [find-skills](find-skills/SKILL.md): поиск существующих skills, когда пользователю нужна определенная capability.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): поиск доказательных медицинских гайдов, скрининга тревожных симптомов и клинических формул ВОЗ АТР на 8 языках через Remote MCP только для чтения без авторизации (не для диагностики; не отправлять PHI).
 
 ### Planning & Prompting
 
@@ -144,6 +145,7 @@ git clone https://github.com/mxyhi/ok-skills.git ok-skills
 | [ponytail](ponytail/SKILL.md) | Меньше избыточного проектирования благодаря YAGNI, повторному использованию кода, стандартной библиотеке и возможностям платформы. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | File-based planning for complex tasks using `task_plan.md`, `findings.md`, and `progress.md`.                                                                                                | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | Use before any feature, bugfix, refactor, or behavior change; prefers public-interface integration tests.                                                                                     | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | Доказательные медицинские гайды и клинические формулы через read-only Remote MCP без авторизации (не для диагностики; без PHI). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Contributing
 
 Приветствуются новые skills и улучшения существующих.

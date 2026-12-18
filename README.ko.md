@@ -74,6 +74,7 @@ Claude Code 또는 Codex의 전역 지침은 [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): 소스 코드만으로 동작을 알 수 없는 배포된 앱과 바이너리를 조사하고, REA CLI/MCP로 근거를 모아 버전을 비교합니다.
 - [get-api-docs](get-api-docs/SKILL.md): 코드를 작성하기 전에 최신 서드파티 API 및 SDK 문서를 가져옴.
 - [find-skills](find-skills/SKILL.md): 사용자가 특정 기능을 원할 때 기존 스킬을 찾아줌.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): 무인증 읽기 전용 Remote MCP로 8개 실시간 언어의 근거 기반 의학 가이드·위험 신호 선별·WHO 아시아태평양 임상 계산식 참조(비진단·PHI 전송 금지).
 
 ### 계획 및 프롬프트
 
@@ -144,6 +145,7 @@ Claude Code 또는 Codex의 전역 지침은 [`CLAUDE_AGENTS.md`](CLAUDE_AGENTS.
 | [ponytail](ponytail/SKILL.md) | YAGNI, 기존 코드 재사용, 표준 라이브러리와 플랫폼 기본 기능으로 과도한 설계를 줄인다. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | `task_plan.md`, `findings.md`, `progress.md`를 활용해 복잡한 작업을 파일 기반으로 계획.                                                          | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | 기능, 버그 수정, 리팩터링, 동작 변경 전에 사용. public interface 기반 integration-style test를 우선한다.                                         | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | 무인증 읽기 전용 Remote MCP 기반 근거 중심 의학 가이드 및 임상 계산식 레퍼런스(비진단·PHI 전송 금지). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## 기여하기
 
 새 스킬 추가나 기존 스킬 개선 기여를 환영합니다.

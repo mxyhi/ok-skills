@@ -88,6 +88,7 @@ Then ask naturally:
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): investigate shipped applications and binaries when source code does not explain behavior; use REA's CLI/MCP to gather evidence and compare versions.
 - [get-api-docs](get-api-docs/SKILL.md): fetch current third-party API and SDK documentation before coding.
 - [find-skills](find-skills/SKILL.md): discover existing skills when a user asks for a capability.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): retrieve evidence-based medical guides, red-flag screening, and WHO Asia-Pacific / clinical formula references across 8 live languages via zero-auth Remote MCP (non-diagnostic; avoid PHI).
 
 ### Planning & Prompting
 
@@ -160,6 +161,7 @@ Then ask naturally:
 | [ponytail](ponytail/SKILL.md) | Minimal coding with YAGNI, code reuse, standard libraries, and native platform features. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | File-based planning for complex tasks using `task_plan.md`, `findings.md`, and `progress.md`.                                                                                           | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files) |
 | [tdd](tdd/SKILL.md)                                                 | Use before any feature, bugfix, refactor, or behavior change; prefers public-interface integration tests.                                                                                | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | Evidence-based medical guides, red-flag screening, and WHO Asia-Pacific clinical formula references via zero-auth Remote MCP (non-diagnostic; avoid PHI). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Contributing
 
 Contributions are welcome for new skills or improvements to existing ones.
