@@ -74,6 +74,7 @@ Sau đó bạn có thể yêu cầu một cách tự nhiên:
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): Phân tích ứng dụng và tệp nhị phân đã phát hành khi mã nguồn không giải thích được hành vi; dùng CLI/MCP của REA để thu thập bằng chứng và so sánh phiên bản.
 - [get-api-docs](get-api-docs/SKILL.md): lấy tài liệu API và SDK bên thứ ba mới nhất trước khi viết code.
 - [find-skills](find-skills/SKILL.md): khám phá các skill sẵn có khi người dùng cần một năng lực cụ thể.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): tra cứu hướng dẫn y khoa có dẫn chứng, sàng lọc dấu hiệu cảnh báo và công thức lâm sàng chuẩn WHO châu Á - Thái Bình Dương qua Remote MCP không cần khóa xác thực (chỉ tham khảo, tránh gửi PHI).
 
 ### Lập kế hoạch và prompting
 
@@ -144,6 +145,7 @@ Cột `Source URL` trỏ tới upstream chính thức khi một skill được v
 | [ponytail](ponytail/SKILL.md) | Giảm thiết kế quá mức bằng YAGNI, tái sử dụng mã, thư viện chuẩn và tính năng gốc của nền tảng. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | Lập kế hoạch dựa trên file cho các tác vụ phức tạp bằng `task_plan.md`, `findings.md` và `progress.md`.                                                                                    | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | Dùng trước tính năng, bugfix, refactor hoặc thay đổi hành vi; ưu tiên integration-style tests qua public interface.                                                                          | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | Tra cứu tài liệu y khoa có dẫn chứng, sàng lọc dấu hiệu cảnh báo và công thức lâm sàng qua Remote MCP miễn xác thực (chỉ tham khảo, tránh gửi PHI). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Đóng góp
 
 Chúng tôi hoan nghênh đóng góp cho các skill mới hoặc cải tiến skill hiện có.

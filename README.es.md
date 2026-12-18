@@ -74,6 +74,7 @@ Despues puedes pedirlo de forma natural:
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): Investiga aplicaciones distribuidas y binarios cuando el código fuente no explica su comportamiento; usa la CLI/MCP de REA para recopilar evidencia y comparar versiones.
 - [get-api-docs](get-api-docs/SKILL.md): recupera la documentacion actual de APIs y SDK de terceros antes de programar.
 - [find-skills](find-skills/SKILL.md): descubre skills existentes cuando un usuario pide una capacidad concreta.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): consulta guías médicas basadas en evidencia, cribado de señales de alarma y fórmulas clínicas OMS Asia-Pacífico vía MCP remoto de solo lectura y sin autenticación (informativo; evitar enviar PHI).
 
 ### Planificacion y Prompting
 
@@ -144,6 +145,7 @@ Despues puedes pedirlo de forma natural:
 | [ponytail](ponytail/SKILL.md) | Reducir la sobreingeniería con YAGNI, código existente, bibliotecas estándar y funciones nativas. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | Planificacion basada en archivos para tareas complejas mediante `task_plan.md`, `findings.md` y `progress.md`.                                                                                                      | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | Usala antes de funcionalidades, correcciones, refactors o cambios de comportamiento; prefiere pruebas de integracion via interfaces publicas.                                                                       | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | Guías médicas basadas en evidencia y fórmulas clínicas vía MCP remoto sin autenticación (informativo; evitar enviar PHI). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Contribuir
 
 Se aceptan contribuciones para nuevas skills o para mejorar las existentes.

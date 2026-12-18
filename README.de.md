@@ -74,6 +74,7 @@ Danach kannst du natürlich formulieren:
 - [reverse-engineer-anything](reverse-engineer-anything/SKILL.md): Untersucht ausgelieferte Anwendungen und Binärdateien, wenn der Quellcode ihr Verhalten nicht erklärt; nutzt REAs CLI/MCP, um Belege zu sammeln und Versionen zu vergleichen.
 - [get-api-docs](get-api-docs/SKILL.md): aktuelle Third-Party-API- und SDK-Dokumentation vor dem Coden abrufen.
 - [find-skills](find-skills/SKILL.md): vorhandene Skills finden, wenn ein Benutzer nach einer Fähigkeit fragt.
+- [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md): evidenzbasierte Medizinleitfäden, Red-Flag-Screening und WHO-Asien-Pazifik-Klinikformeln über ein schreibgeschütztes Remote-MCP ohne Authentifizierung abrufen (nicht diagnostisch; kein PHI senden).
 
 ### Planung und Prompting
 
@@ -144,6 +145,7 @@ Danach kannst du natürlich formulieren:
 | [ponytail](ponytail/SKILL.md) | Weniger Overengineering durch YAGNI, vorhandenen Code, Standardbibliotheken und native Plattformfunktionen. | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail) |
 | [planning-with-files](planning-with-files/SKILL.md)                 | Dateibasierte Planung für komplexe Aufgaben mit `task_plan.md`, `findings.md` und `progress.md`.                                                                                                                   | [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files/tree/master/.codex/skills/planning-with-files)   |
 | [tdd](tdd/SKILL.md)                                                 | Vor Features, Bugfixes, Refactorings oder Verhaltensaenderungen verwenden; bevorzugt Integrationstests ueber public interfaces.                                                                                    | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)                                                        |
+| [health-vietnam-medical-qa](health-vietnam-medical-qa/SKILL.md)   | Evidenzbasierte Medizinleitfäden und klinische Formelreferenzen über schreibgeschütztes Remote-MCP ohne Auth (nicht diagnostisch; kein PHI). | [healthvietnam/healthvietnam.com](https://github.com/healthvietnam/healthvietnam.com/tree/main/skills/medical-qa-research) |
 ## Mitwirken
 
 Beiträge für neue Skills oder Verbesserungen an bestehenden Skills sind willkommen.
